@@ -5,12 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f1420" />
   <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet" />
   <title>Doors — لعبة الأبواب</title>
   <style>
     :root {
       --bg-deep: #06080d;
       --bg-hall: #0f1420;
-      --panel: rgba(16, 22, 34, 0.9);
+      --panel: rgba(16, 22, 34, 0.92);
       --border: rgba(255, 255, 255, 0.1);
       --text: #f0f4fc;
       --muted: #8f9bb3;
@@ -19,6 +22,7 @@
       --cyan: #57c7ff;
       --ok: #2ecc71;
       --err: #ff5a5f;
+      --font-manuscript: "Amiri", "Scheherazade New", Georgia, serif;
     }
 
     * { box-sizing: border-box; user-select: none; }
@@ -51,6 +55,32 @@
       position: relative;
     }
 
+    /* Classic Difficulty Ribbon (Top Corner / Side) */
+    .difficulty-ribbon {
+      position: fixed;
+      top: 16px;
+      inset-inline-end: 16px;
+      z-index: 60;
+      background: linear-gradient(135deg, rgba(35, 25, 14, 0.96), rgba(15, 19, 30, 0.96));
+      border: 1px solid rgba(229, 178, 98, 0.55);
+      border-radius: 10px 4px 10px 4px;
+      padding: 7px 14px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(229, 178, 98, 0.2);
+      font-family: var(--font-manuscript);
+      font-size: 0.98rem;
+      color: #f6d59b;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .difficulty-ribbon .lvl-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 10px var(--gold);
+    }
+
     .header {
       display: flex;
       flex-wrap: wrap;
@@ -58,6 +88,7 @@
       align-items: center;
       gap: 12px;
       padding-bottom: 16px;
+      padding-top: 14px;
       border-bottom: 1px solid var(--border);
     }
 
@@ -156,14 +187,15 @@
       cursor: pointer;
       transition: 0.2s ease;
     }
-    button.btn:hover { background: rgba(255, 255, 255, 0.14); transform: translateY(-1px); }
+    button.btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.14); transform: translateY(-1px); }
+    button.btn:disabled { opacity: 0.45; cursor: not-allowed; }
     button.btn-primary {
       background: linear-gradient(135deg, #c99242, #e5b262);
       color: #14110b;
       font-weight: 700;
       border: none;
     }
-    button.btn-primary:hover { filter: brightness(1.08); }
+    button.btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
     button.btn-install {
       background: rgba(87, 199, 255, 0.14);
       border-color: rgba(87, 199, 255, 0.4);
@@ -332,43 +364,80 @@
     .overlay {
       position: fixed;
       inset: 0;
-      background: rgba(5, 7, 12, 0.88);
-      backdrop-filter: blur(10px);
+      background: rgba(5, 7, 12, 0.93);
+      backdrop-filter: blur(12px);
       display: flex;
       justify-content: center;
       align-items: center;
       padding: 20px;
       z-index: 50;
+      opacity: 1;
+      transition: opacity 0.6s ease;
     }
     .overlay.hidden { display: none; }
+    .overlay.fading { opacity: 0; pointer-events: none; }
 
     .modal {
       width: 100%;
-      max-width: 500px;
+      max-width: 520px;
       background: #121826;
       border: 1px solid rgba(229, 178, 98, 0.35);
       border-radius: 22px;
-      padding: 28px 24px;
+      padding: 30px 24px;
       text-align: center;
       box-shadow: 0 30px 70px rgba(0, 0, 0, 0.8);
     }
-    .modal h2 { margin: 0 0 10px; font-size: 1.6rem; color: var(--gold); }
+    .modal h2 { margin: 0 0 10px; font-size: 1.65rem; color: var(--gold); }
     .modal p { margin: 0 0 18px; color: var(--muted); line-height: 1.75; }
+
+    .manuscript-quote {
+      font-family: var(--font-manuscript);
+      font-size: 1.48rem;
+      line-height: 1.85;
+      color: #f6dca6;
+      padding: 14px 18px;
+      margin: 12px 0 20px;
+      border-top: 1px solid rgba(229, 178, 98, 0.35);
+      border-bottom: 1px solid rgba(229, 178, 98, 0.35);
+      background: radial-gradient(circle at center, rgba(229, 178, 98, 0.1), transparent 75%);
+      font-style: italic;
+    }
+    .intro-meter {
+      width: 100%;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .intro-meter > i {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: var(--gold);
+      transition: width 2.8s linear;
+    }
     .modal-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
   </style>
 </head>
 <body>
 
+  <aside class="difficulty-ribbon" id="difficultyRibbon">
+    <span class="lvl-dot"></span>
+    <span id="difficultyLabel">الصعوبة: 1 (استهلالي)</span>
+  </aside>
+
   <div class="overlay" id="startOverlay">
     <div class="modal">
-      <div style="font-size: 3rem; margin-bottom: 10px;">🚪</div>
+      <div style="font-size: 3rem; margin-bottom: 8px;">🚪</div>
       <h2>Doors — الأبواب</h2>
-      <p>
-        12 مرحلة متصاعدة من <strong>المنطق والملاحظة البصرية الدقيقة</strong>.<br>
-        ركّز في المسامير، المقابض، النقوش، وتناقضات العبارات لتختار المخرج الصحيح.
-      </p>
+      <blockquote class="manuscript-quote">
+        «مئات الأسرار، عشرات الأبواب، وعقل واحد لفتحها جميعاً»
+      </blockquote>
+      <div class="intro-meter"><i id="introBar"></i></div>
+      <p id="introStatus" style="font-size:0.92rem;">تُستدعى المخطوطة... ألغاز لا نهائية في المنطق والملاحظة البصرية.</p>
       <div class="modal-actions">
-        <button class="btn btn-primary" id="startBtn" style="padding: 12px 28px; font-size: 1.05rem;">ابدأ الرحلة</button>
+        <button class="btn btn-primary" id="startBtn" disabled style="padding: 12px 28px; font-size: 1.05rem;">ابدأ الرحلة</button>
         <button class="btn btn-install" id="modalInstallBtn">📲 تثبيت اللعبة</button>
       </div>
     </div>
@@ -376,8 +445,8 @@
 
   <div class="overlay hidden" id="endOverlay">
     <div class="modal">
-      <div id="endIcon" style="font-size: 3rem; margin-bottom: 10px;">🏆</div>
-      <h2 id="endTitle">أنهيت المتاهة</h2>
+      <div id="endIcon" style="font-size: 3rem; margin-bottom: 10px;">💔</div>
+      <h2 id="endTitle">نفدت المحاولات</h2>
       <p id="endDesc"></p>
       <div class="modal-actions" id="endActions"></div>
     </div>
@@ -389,11 +458,11 @@
         <div class="brand-icon">🚪</div>
         <div>
           <h1>Doors — الأبواب</h1>
-          <p>منطق • ملاحظة دقيقة • أنماط</p>
+          <p>منطق • ملاحظة دقيقة • أنماط لا نهائية</p>
         </div>
       </div>
       <div class="hud">
-        <div class="pill">المرحلة: <strong id="hudStage">1 / 12</strong></div>
+        <div class="pill">المرحلة: <strong id="hudStage">1</strong></div>
         <div class="pill">النقاط: <strong id="hudScore">0</strong></div>
         <div class="pill">الأفضل: <strong id="hudBest">0</strong></div>
         <div class="pill">الرصيد: <strong id="hudBalance">0</strong></div>
@@ -425,159 +494,19 @@
   </div>
 
   <script>
-    const BASE_STAGES = [
-      {
-        type: "ملاحظة بصرية",
-        title: "المسامير الصامتة",
-        riddle: "جميع الأبواب متشابهة، إلا أن أحدها صُنع بعدد مسامير فردي في أعلى إطاره.",
-        doors: [
-          { rivets: 4, symbol: "⬡" },
-          { rivets: 4, symbol: "⬡" },
-          { rivets: 5, symbol: "⬡" },
-          { rivets: 4, symbol: "⬡" }
-        ],
-        answer: 2,
-        hint: "عدّ المسامير الصغيرة أعلى كل باب بدقة؛ ثلاثة منها تحمل 4 مسامير."
-      },
-      {
-        type: "ملاحظة بصرية",
-        title: "شقّ الضوء",
-        riddle: "الليل حالك في الممر، لكن أحد الأبواب يتسلل من أسفله خيط ضوء دافئ لا يكاد يُرى.",
-        doors: [
-          { rivets: 3, symbol: "◆" },
-          { rivets: 3, symbol: "◆", leak: true },
-          { rivets: 3, symbol: "◆" },
-          { rivets: 3, symbol: "◆" }
-        ],
-        answer: 1,
-        hint: "انظر إلى الحافة السفلية لكل باب في العتمة."
-      },
-      {
-        type: "ملاحظة بصرية",
-        title: "المقبض المعاكس",
-        riddle: "صُممت الأبواب كلها لتُفتح من نفس الجهة، باستثناء باب واحد رُكّب مقبضه على الجهة المعاكسة.",
-        doors: [
-          { rivets: 2, symbol: "◈" },
-          { rivets: 2, symbol: "◈" },
-          { rivets: 2, symbol: "◈" },
-          { rivets: 2, symbol: "◈", leftHandle: true }
-        ],
-        answer: 3,
-        hint: "راقب موضع المقبض الذهبي في أسفل كل باب."
-      },
-      {
-        type: "ملاحظة بصرية",
-        title: "المعدن الباهت",
-        riddle: "الباب الصحيح لم يُستخدم منذ زمن طويل، لذلك فقد مقبضه لمعانه الذهبي.",
-        doors: [
-          { rivets: 3, symbol: "⬢", dimKnob: true },
-          { rivets: 3, symbol: "⬢" },
-          { rivets: 3, symbol: "⬢" },
-          { rivets: 3, symbol: "⬢" }
-        ],
-        answer: 0,
-        hint: "قارن بين بريق المقابض الأربعة."
-      },
-      {
-        type: "منطق واستبعاد",
-        title: "الحارس الصادق",
-        riddle: "فوق كل باب عبارة. عبارة واحدة فقط صادقة والباقي كاذب. أي باب هو المخرج؟",
-        doors: [
-          { plaque: "المخرج ليس هنا." },
-          { plaque: "المخرج في الباب 1." },
-          { plaque: "المخرج ليس في الباب 2." },
-          { plaque: "المخرج في الباب 3." }
-        ],
-        answer: 1,
-        hint: "جرّب افتراض أن المخرج في الباب 2؛ أي العبارات تصبح صادقة؟"
-      },
-      {
-        type: "منطق واستبعاد",
-        title: "جوار الممنوع",
-        riddle: "المخرج لا يجاور الباب 1، وليس باباً زوجياً، ولا يحمل الرقم 5.",
-        doors: [
-          { symbol: "I" }, { symbol: "II" }, { symbol: "III" }, { symbol: "IV" }, { symbol: "V" }
-        ],
-        answer: 2,
-        hint: "استبعد 1 (المعطى)، 2 (يجاور 1 وزوجي)، 4 (زوجي)، 5 (ممنوع)."
-      },
-      {
-        type: "منطق واستبعاد",
-        title: "كشف التناقض",
-        riddle: "اقرأ النقوش جيداً: العبارات التي تقول «المخرج في الباب التالي» غير صحيحة إذا كان هناك بابان يشتركان في نفس الادعاء.",
-        doors: [
-          { plaque: "المخرج في الباب 3." },
-          { plaque: "المخرج في الباب 3." },
-          { plaque: "المخرج ليس في 1 أو 2." },
-          { plaque: "المخرج هنا." }
-        ],
-        answer: 3,
-        hint: "الباب 1 و2 يتفقان، لذا إذا كذبا معاً فالمخرج ليس في 3."
-      },
-      {
-        type: "منطق واستبعاد",
-        title: "شرط القسمة",
-        riddle: "من بين 6 أبواب، المخرج يقبل القسمة على 2 وعلى 3 معاً دون باقٍ.",
-        doors: [
-          { symbol: "1" }, { symbol: "2" }, { symbol: "3" },
-          { symbol: "4" }, { symbol: "5" }, { symbol: "6" }
-        ],
-        answer: 5,
-        hint: "أصغر عدد موجب يقبل القسمة على 2 و3 معاً هو 6."
-      },
-      {
-        type: "أنماط وتسلسل",
-        title: "الرمز المفقود",
-        riddle: "أكمل النمط التالي باختيار الباب الذي يحمل الرمز الصحيح:",
-        pattern: ["●", "▲", "■", "●", "▲", "؟"],
-        doors: [{ symbol: "●" }, { symbol: "◆" }, { symbol: "■" }, { symbol: "▲" }],
-        answer: 2,
-        hint: "النمط يتكرر كل 3 رموز: دائرة، مثلث، مربع."
-      },
-      {
-        type: "أنماط وتسلسل",
-        title: "الزيادة المتصاعدة",
-        riddle: "الأعداد تتزايد بفرق يتضاعف كل مرة. اختر الباب الذي يمثّل العدد المفقود:",
-        pattern: ["2", "4", "8", "14", "؟"],
-        doors: [{ symbol: "20" }, { symbol: "22" }, { symbol: "24" }, { symbol: "28" }],
-        answer: 1,
-        hint: "الفروق هي: +2 ثم +4 ثم +6، فالفرق القادم +8."
-      },
-      {
-        type: "أنماط وتسلسل",
-        title: "انعكاس المسامير",
-        riddle: "تزداد المسامير في الأبواب من اليمين إلى اليسار بنمط ثابت، لكن أحد الأبواب كسر القاعدة ويجب فتحه.",
-        doors: [
-          { rivets: 2, symbol: "✧" },
-          { rivets: 3, symbol: "✧" },
-          { rivets: 5, symbol: "✧" },
-          { rivets: 5, symbol: "✧" }
-        ],
-        answer: 2,
-        hint: "التسلسل الصحيح 2، 3، 4، 5؛ أي باب خرج عن الترتيب؟"
-      },
-      {
-        type: "العتبة الأخيرة",
-        title: "الاختبار المزدوج",
-        riddle: "المرحلة الأخيرة: الباب الصحيح يحمل عدداً فردياً من المسامير، ومقبضه باهت بدون لمعان.",
-        doors: [
-          { rivets: 4, dimKnob: true, symbol: "♛" },
-          { rivets: 3, symbol: "♛" },
-          { rivets: 5, dimKnob: true, symbol: "♛" },
-          { rivets: 2, symbol: "♛" }
-        ],
-        answer: 2,
-        hint: "تحقّق من الشرطين معاً: مقبض باهت + عدد مسامير فردي (5)."
-      }
-    ];
+    const SEEN_KEY = "doors_seen_hashes_v1";
+    const BONUS_USED_KEY = "doors_bonus20_used_v1";
 
-    let activeStages = [];
-    let runCycle = 0;
-    let stageIdx = 0;
+    let stageNum = 1;
+    let difficulty = 1;
     let score = 0;
     let lives = 3;
     let balance = Number(localStorage.getItem("doors_wallet_balance") || 0);
     let bestScore = Number(localStorage.getItem("doors_logic_best") || 0);
+    let bonus20Used = localStorage.getItem(BONUS_USED_KEY) === "1";
+    let seenHashes = new Set(JSON.parse(localStorage.getItem(SEEN_KEY) || "[]"));
+
+    let currentStage = null;
     let muted = false;
     let locked = false;
     let audioCtx = null;
@@ -587,7 +516,7 @@
     const statusBar = document.getElementById("statusBar");
     const patternStrip = document.getElementById("patternStrip");
 
-    // Classic synthesized Web Audio (no external URLs needed)
+    // Classic Web Audio Synthesizer
     function playNote(freq, dur, type = "triangle", delay = 0, vol = 0.07) {
       if (muted) return;
       try {
@@ -607,68 +536,217 @@
       } catch (_) {}
     }
 
+    function playApplause(delay = 0.05, duration = 0.95) {
+      if (muted) return;
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const sampleRate = audioCtx.sampleRate;
+        const length = Math.floor(sampleRate * duration);
+        const buffer = audioCtx.createBuffer(1, length, sampleRate);
+        const data = buffer.getChannelData(0);
+
+        for (let i = 0; i < length; i++) {
+          const t = i / sampleRate;
+          const clapPulse = Math.pow(Math.max(0, Math.sin(t * 58) * Math.sin(t * 23)), 2.2);
+          const env = Math.sin(Math.min(1, t / duration) * Math.PI);
+          data[i] = (Math.random() * 2 - 1) * (0.28 + 0.72 * clapPulse) * env;
+        }
+
+        const src = audioCtx.createBufferSource();
+        src.buffer = buffer;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.value = 1850;
+        filter.Q.value = 0.85;
+
+        const gain = audioCtx.createGain();
+        gain.gain.value = 0.22;
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        src.start(audioCtx.currentTime + delay);
+      } catch (_) {}
+    }
+
     function sfxIntro() {
-      playNote(261.63, 0.25, "sine", 0, 0.06);
-      playNote(329.63, 0.28, "triangle", 0.16, 0.06);
-      playNote(392.00, 0.35, "sine", 0.32, 0.06);
-      playNote(523.25, 0.55, "triangle", 0.48, 0.07);
+      playNote(220.0, 0.45, "sine", 0, 0.05);
+      playNote(277.18, 0.45, "triangle", 0.22, 0.05);
+      playNote(329.63, 0.55, "sine", 0.44, 0.05);
+      playNote(440.0, 0.85, "triangle", 0.72, 0.06);
     }
     function sfxStart() {
-      playNote(392.0, 0.14, "triangle", 0, 0.08);
-      playNote(523.25, 0.18, "triangle", 0.11, 0.08);
-      playNote(659.25, 0.26, "sine", 0.22, 0.08);
+      playNote(392.0, 0.16, "triangle", 0, 0.08);
+      playNote(523.25, 0.20, "triangle", 0.13, 0.08);
+      playNote(659.25, 0.32, "sine", 0.26, 0.08);
     }
     function sfxStep() {
-      playNote(220, 0.07, "sine", 0, 0.04);
+      playNote(230, 0.07, "sine", 0, 0.045);
     }
     function sfxWinDoor() {
-      // Cheer chord + classic boxing/arena bell chime
-      playNote(523.25, 0.18, "triangle", 0, 0.08);
-      playNote(659.25, 0.22, "triangle", 0.10, 0.08);
-      playNote(783.99, 0.35, "triangle", 0.20, 0.09);
-      playNote(1567.98, 0.45, "sine", 0.28, 0.07);
-      playNote(2093.00, 0.55, "sine", 0.36, 0.06);
+      // Cheer + Applause + Classic Arena Bell Ring
+      playApplause(0.05, 1.0);
+      playNote(523.25, 0.18, "triangle", 0.04, 0.08);
+      playNote(659.25, 0.22, "triangle", 0.14, 0.08);
+      playNote(783.99, 0.34, "triangle", 0.24, 0.09);
+      // Ring bell twice
+      playNote(1760, 0.45, "sine", 0.26, 0.08);
+      playNote(2637, 0.38, "sine", 0.27, 0.04);
+      playNote(1760, 0.55, "sine", 0.54, 0.085);
+      playNote(2637, 0.45, "sine", 0.55, 0.045);
     }
     function sfxLoseDoor() {
-      playNote(246.94, 0.18, "sawtooth", 0, 0.05);
-      playNote(207.65, 0.20, "sawtooth", 0.16, 0.05);
-      playNote(164.81, 0.34, "sawtooth", 0.32, 0.06);
+      playNote(246.94, 0.20, "sawtooth", 0, 0.055);
+      playNote(207.65, 0.22, "sawtooth", 0.18, 0.055);
+      playNote(164.81, 0.38, "sawtooth", 0.36, 0.06);
     }
 
-    function buildMutatedStages(cycle) {
-      const cloned = JSON.parse(JSON.stringify(BASE_STAGES));
-      // Rotate stage order on retries so the player doesn't get the same sequence
-      const shift = cycle % cloned.length;
-      const rotated = cloned.slice(shift).concat(cloned.slice(0, shift));
+    function recordSeen(hash) {
+      seenHashes.add(hash);
+      if (seenHashes.size > 160) {
+        seenHashes = new Set(Array.from(seenHashes).slice(-120));
+      }
+      localStorage.setItem(SEEN_KEY, JSON.stringify(Array.from(seenHashes)));
+    }
 
-      return rotated.map((s, idx) => {
-        // Shuffle doors while tracking the correct answer
-        const indexed = s.doors.map((d, i) => ({ d, isAnswer: i === s.answer }));
-        for (let i = indexed.length - 1; i > 0; i--) {
-          const j = (i * 7 + cycle + idx) % (i + 1);
-          [indexed[i], indexed[j]] = [indexed[j], indexed[i]];
-        }
-        s.doors = indexed.map(item => item.d);
-        s.answer = indexed.findIndex(item => item.isAnswer);
+    // Endless non-repeating procedural puzzle generator (logic & observation only)
+    function generateNextStage(lvlDiff, num) {
+      for (let attempt = 0; attempt < 40; attempt++) {
+        const doorCount = Math.min(6, 4 + Math.floor((lvlDiff - 1) / 3));
+        const mode = (num + attempt) % 3;
+        let stage = null;
 
-        // Increase difficulty on subsequent cycles
-        if (cycle > 0) {
-          s.title = `${s.title} (نمط ${cycle + 1})`;
-          if (s.type === "ملاحظة بصرية") {
-            s.riddle = `${s.riddle} [صعوبة أعلى: دقق جيداً بعد تبديل المواقع]`;
+        if (mode === 0) {
+          // Visual Observation: rivets, leak, handle side, or dim knob
+          const sub = (num * 3 + attempt) % 4;
+          const answer = (num * 5 + attempt * 2) % doorCount;
+          const baseRivets = 2 + (lvlDiff % 4);
+          const sym = ["⬡", "◆", "◈", "⬢", "✧"][num % 5];
+
+          if (sub === 0) {
+            const oddRivets = baseRivets % 2 === 0 ? baseRivets + 1 : baseRivets + 2;
+            const evenRivets = baseRivets % 2 === 0 ? baseRivets : baseRivets + 1;
+            stage = {
+              type: "ملاحظة بصرية",
+              title: "المسامير المتباينة",
+              riddle: `تفحّص إطارات الأبواب: باب واحد يحمل عدداً فردياً من المسامير (${oddRivets}) بينما البقية تحمل ${evenRivets}.`,
+              doors: Array.from({ length: doorCount }, (_, i) => ({
+                rivets: i === answer ? oddRivets : evenRivets,
+                symbol: sym
+              })),
+              answer,
+              hint: `قارن عدد المسامير أعلى كل باب مع الرقم ${oddRivets}.`
+            };
+          } else if (sub === 1) {
+            stage = {
+              type: "ملاحظة بصرية",
+              title: "خيط العتمة",
+              riddle: "في هذا الممر، يتسلل ضوء خافت من أسفل باب واحد فقط.",
+              doors: Array.from({ length: doorCount }, (_, i) => ({
+                rivets: baseRivets,
+                symbol: sym,
+                leak: i === answer
+              })),
+              answer,
+              hint: "انظر إلى الحافة السفلية لكل باب."
+            };
+          } else if (sub === 2) {
+            stage = {
+              type: "ملاحظة بصرية",
+              title: "انقلاب المقبض",
+              riddle: "باب واحد رُكّب مقبضه على الجهة المعاكسة لبقية الأبواب.",
+              doors: Array.from({ length: doorCount }, (_, i) => ({
+                rivets: baseRivets,
+                symbol: sym,
+                leftHandle: i === answer
+              })),
+              answer,
+              hint: "راقب موضع المقبض في أسفل كل باب."
+            };
+          } else {
+            stage = {
+              type: "ملاحظة بصرية",
+              title: "بريق منطفئ",
+              riddle: "المخرج مقبضه باهت فاقد للبريق مقارنة ببقية الأبواب.",
+              doors: Array.from({ length: doorCount }, (_, i) => ({
+                rivets: baseRivets,
+                symbol: sym,
+                dimKnob: i === answer
+              })),
+              answer,
+              hint: "قارن لمعان المقابض."
+            };
           }
-          if (s.pattern && s.pattern.includes("2")) {
-            const mult = cycle + 1;
-            s.pattern = [2 * mult, 4 * mult, 8 * mult, 14 * mult, "؟"];
-            const ansVal = 22 * mult;
-            s.doors.forEach((d, i) => {
-              d.symbol = i === s.answer ? String(ansVal) : String(ansVal + (i - s.answer) * 2 * mult);
-            });
-            s.hint = `الفرق يتضاعف بنفس التسلسل مضروباً في ${mult}.`;
+        } else if (mode === 1) {
+          // Logic & Elimination
+          const sub = (num + attempt) % 2;
+          if (sub === 0) {
+            const answer = (num + attempt) % doorCount;
+            const doors = Array.from({ length: doorCount }, (_, i) => ({
+              plaque: i === answer ? "المخرج هنا." : `المخرج ليس في الباب ${i + 1}.`
+            }));
+            // Make it a logic contradiction riddle: only one door states it's here, others lie except one decoy
+            const targetIdx = (answer + 1) % doorCount;
+            doors[targetIdx] = { plaque: `المخرج ليس في الباب ${answer + 1}.` };
+            stage = {
+              type: "منطق واستبعاد",
+              title: "نقش التناقض",
+              riddle: `باب واحد يحمل عبارة «المخرج هنا.»، والباقي ينفي ذلك. إذا كانت العبارة الإيجابية صادقة فالمخرج هو صاحبها.`,
+              doors,
+              answer,
+              hint: `ابحث عن اللوحة التي تقول «المخرج هنا.».`
+            };
+          } else {
+            const divisor = lvlDiff >= 3 ? 3 : 2;
+            const validIndices = [];
+            for (let i = 0; i < doorCount; i++) {
+              if ((i + 1) % divisor === 0) validIndices.push(i);
+            }
+            const answer = validIndices.length ? validIndices[num % validIndices.length] : doorCount - 1;
+            stage = {
+              type: "منطق واستبعاد",
+              title: "شرط الأرقام",
+              riddle: `اختر الباب الذي يحمل رقماً يقبل القسمة على ${divisor} دون باقٍ.`,
+              doors: Array.from({ length: doorCount }, (_, i) => ({ symbol: String(i + 1) })),
+              answer,
+              hint: `تحقق من قابلية القسمة على ${divisor}.`
+            };
           }
+        } else {
+          // Patterns & Sequences
+          const stepBase = 2 + (lvlDiff % 4);
+          const start = 1 + ((num + attempt) % 5);
+          const seq = [
+            start,
+            start + stepBase,
+            start + stepBase * 2,
+            start + stepBase * 3,
+            "؟"
+          ];
+          const expected = start + stepBase * 4;
+          const answer = (num * 3 + attempt) % doorCount;
+          const doors = Array.from({ length: doorCount }, (_, i) => ({
+            symbol: i === answer ? String(expected) : String(expected + (i - answer) * stepBase + (i === answer ? 0 : 1))
+          }));
+          stage = {
+            type: "أنماط وتسلسل",
+            title: "اكتمال المتتابعة",
+            riddle: "أكمل التسلسل الحسابي باختيار الباب المطابق للحد التالي:",
+            pattern: seq,
+            doors,
+            answer,
+            hint: `الزيادة الثابتة بين كل حد والذي يليه هي +${stepBase}.`
+          };
         }
-        return s;
-      });
+
+        const hash = `${stage.type}|${stage.riddle}|${stage.answer}|${stage.doors.map(d => d.symbol || d.plaque || d.rivets).join(",")}`;
+        if (!seenHashes.has(hash)) {
+          recordSeen(hash);
+          return stage;
+        }
+      }
+      return generateNextStage(lvlDiff + 1, num + 7);
     }
 
     function setStatus(msg, kind = "info") {
@@ -677,13 +755,17 @@
     }
 
     function updateHUD() {
-      document.getElementById("hudStage").textContent = `${Math.min(stageIdx + 1, activeStages.length)} / ${activeStages.length}`;
+      document.getElementById("hudStage").textContent = String(stageNum);
       document.getElementById("hudScore").textContent = String(score);
       document.getElementById("hudBest").textContent = String(bestScore);
       document.getElementById("hudBalance").textContent = String(balance);
       document.getElementById("hudHearts").textContent = "❤️".repeat(Math.max(0, lives)) + "🖤".repeat(Math.max(0, 3 - lives));
-      const pct = (stageIdx / Math.max(1, activeStages.length)) * 100;
-      document.getElementById("progressFill").style.width = `${Math.max(4, pct)}%`;
+      const pct = ((stageNum - 1) % 12 + 1) / 12 * 100;
+      document.getElementById("progressFill").style.width = `${pct}%`;
+
+      const labels = ["استهلالي", "متصاعد", "حذر", "صارم", "مخطوطة", "كابوسي"];
+      const tier = labels[Math.min(labels.length - 1, difficulty - 1)];
+      document.getElementById("difficultyLabel").textContent = `الصعوبة: ${difficulty} (${tier})`;
     }
 
     function showOutOfLivesModal() {
@@ -692,8 +774,8 @@
       document.getElementById("endIcon").textContent = "💔";
       document.getElementById("endTitle").textContent = "نفدت المحاولات";
       document.getElementById("endDesc").innerHTML =
-        `رصيدك الحالي: <strong>${balance}</strong> وحدة.<br>` +
-        `يمكنك شحن 3 قلوب (تكلفة 10 وحدات) للمواصلة، أو بدء جولة جديدة بأفكار متغيرة وأصعب.`;
+        `رصيدك الحالي: <strong>${balance}</strong> وحدة • مستوى الصعوبة الحالي: <strong>${difficulty}</strong>.<br>` +
+        `يمكنك شحن 3 قلوب (10 وحدات) للمواصلة، أو بدء جولة جديدة بأسئلة متغيرة وأصعب.`;
 
       actions.innerHTML = "";
 
@@ -709,19 +791,22 @@
           endOverlay.classList.add("hidden");
           sfxStart();
           updateHUD();
-          setStatus("تم شحن 3 قلوب! أكمل المرحلة الحالية.", "ok");
+          setStatus("تم شحن 3 قلوب! واصل الممر.", "ok");
         } else {
-          setStatus("رصيدك غير كافٍ. استخدم «شحن رصيد تجريبي» أو ابدأ جولة أصعب.", "err");
+          setStatus("رصيدك غير كافٍ لشحن القلوب.", "err");
         }
       });
 
-      const demoChargeBtn = document.createElement("button");
-      demoChargeBtn.className = "btn";
-      demoChargeBtn.textContent = "💳 شحن رصيد (+20)";
-      demoChargeBtn.addEventListener("click", () => {
-        // Hook point for future real IAP / payment gateway verification
+      const bonusBtn = document.createElement("button");
+      bonusBtn.className = "btn";
+      bonusBtn.disabled = bonus20Used;
+      bonusBtn.textContent = bonus20Used ? "🔒 تم استخدام شحن (+20)" : "💳 شحن رصيد (+20) — مرة واحدة";
+      bonusBtn.addEventListener("click", () => {
+        if (bonus20Used) return;
         balance += 20;
+        bonus20Used = true;
         localStorage.setItem("doors_wallet_balance", String(balance));
+        localStorage.setItem(BONUS_USED_KEY, "1");
         sfxWinDoor();
         updateHUD();
         showOutOfLivesModal();
@@ -731,52 +816,26 @@
       harderRetryBtn.className = "btn btn-install";
       harderRetryBtn.textContent = "⚡ إعادة بجولة متغيرة وأصعب";
       harderRetryBtn.addEventListener("click", () => {
-        runCycle += 1;
-        stageIdx = 0;
+        difficulty += 1;
+        stageNum = 1;
         score = 0;
         lives = 3;
-        activeStages = buildMutatedStages(runCycle);
         endOverlay.classList.add("hidden");
         sfxStart();
-        renderStage();
-        setStatus(`بدأت الجولة ${runCycle + 1}: ألغاز متغيرة وأصعب.`, "info");
+        loadStage();
+        setStatus(`بدأت جولة جديدة بمستوى صعوبة ${difficulty} وأسئلة لا تتكرر.`, "info");
       });
 
-      actions.append(topupBtn, demoChargeBtn, harderRetryBtn);
-      endOverlay.classList.remove("hidden");
-    }
-
-    function showWinModal() {
-      const endOverlay = document.getElementById("endOverlay");
-      const actions = document.getElementById("endActions");
-      document.getElementById("endIcon").textContent = "🏆";
-      document.getElementById("endTitle").textContent = "مبروك! اجتزت جميع الأبواب";
-      document.getElementById("endDesc").textContent =
-        `أتممت المراحل الـ 12 بنجاح! مجموع نقاطك: ${score} (الأفضل: ${bestScore}).`;
-
-      actions.innerHTML = "";
-      const nextCycleBtn = document.createElement("button");
-      nextCycleBtn.className = "btn btn-primary";
-      nextCycleBtn.textContent = "🔥 جولة أصعب جديدة";
-      nextCycleBtn.addEventListener("click", () => {
-        runCycle += 1;
-        stageIdx = 0;
-        lives = 3;
-        activeStages = buildMutatedStages(runCycle);
-        endOverlay.classList.add("hidden");
-        sfxStart();
-        renderStage();
-      });
-      actions.appendChild(nextCycleBtn);
+      actions.append(topupBtn, bonusBtn, harderRetryBtn);
       endOverlay.classList.remove("hidden");
     }
 
     function renderStage() {
       locked = false;
       updateHUD();
-      const s = activeStages[stageIdx];
+      const s = currentStage;
       document.getElementById("stageCategory").textContent = s.type;
-      document.getElementById("stageTitle").textContent = `${s.title} — المرحلة ${stageIdx + 1}`;
+      document.getElementById("stageTitle").textContent = `${s.title} — المرحلة ${stageNum}`;
       document.getElementById("riddleText").textContent = s.riddle;
 
       if (s.pattern) {
@@ -825,45 +884,50 @@
       });
     }
 
+    function loadStage() {
+      currentStage = generateNextStage(difficulty, stageNum);
+      renderStage();
+    }
+
     function handlePick(idx, frame) {
       if (locked) return;
       sfxStep();
-      const s = activeStages[stageIdx];
+      const s = currentStage;
 
       if (idx === s.answer) {
         locked = true;
         frame.classList.add("open");
-        score += 100 + runCycle * 25;
+        score += 100 + (difficulty - 1) * 25;
         if (score > bestScore) {
           bestScore = score;
           localStorage.setItem("doors_logic_best", String(bestScore));
         }
         sfxWinDoor();
         setStatus(`إجابة دقيقة! الباب ${idx + 1} هو المخرج.`, "ok");
-        stageIdx += 1;
+        stageNum += 1;
         updateHUD();
 
         setTimeout(() => {
-          if (stageIdx >= activeStages.length) {
-            document.getElementById("progressFill").style.width = "100%";
-            showWinModal();
-          } else {
-            renderStage();
-          }
-        }, 950);
+          loadStage();
+        }, 1050);
       } else {
         lives -= 1;
+        difficulty += 1; // Every mistake costs an increase in difficulty
         score = Math.max(0, score - 25);
         sfxLoseDoor();
         frame.classList.remove("wrong");
         void frame.offsetWidth;
         frame.classList.add("wrong");
-        setStatus(`الباب ${idx + 1} مغلق! فقدت محاولة واحدة.`, "err");
+        setStatus(`الباب ${idx + 1} مغلق! ارتفعت الصعوبة إلى ${difficulty} وفقدت محاولة.`, "err");
         updateHUD();
 
         if (lives <= 0) {
           locked = true;
           setTimeout(showOutOfLivesModal, 700);
+        } else {
+          setTimeout(() => {
+            loadStage();
+          }, 900);
         }
       }
     }
@@ -892,18 +956,18 @@
     document.getElementById("modalInstallBtn").addEventListener("click", triggerInstall);
 
     document.getElementById("startBtn").addEventListener("click", () => {
-      document.getElementById("startOverlay").classList.add("hidden");
-      activeStages = buildMutatedStages(runCycle);
+      const overlay = document.getElementById("startOverlay");
+      overlay.classList.add("fading");
       sfxStart();
-      renderStage();
+      loadStage();
+      setTimeout(() => overlay.classList.add("hidden"), 550);
     });
 
     document.getElementById("hintBtn").addEventListener("click", () => {
-      const s = activeStages[stageIdx];
-      if (!s) return;
+      if (!currentStage) return;
       score = Math.max(0, score - 20);
       updateHUD();
-      setStatus(`تلميح: ${s.hint}`, "info");
+      setStatus(`تلميح: ${currentStage.hint}`, "info");
     });
 
     document.getElementById("muteBtn").addEventListener("click", (e) => {
@@ -917,7 +981,18 @@
       });
     }
 
-    // Play classic intro chime on first user interaction or load
+    // Longer classic opening sequence
+    window.addEventListener("load", () => {
+      const bar = document.getElementById("introBar");
+      const btn = document.getElementById("startBtn");
+      const status = document.getElementById("introStatus");
+      requestAnimationFrame(() => { bar.style.width = "100%"; });
+      setTimeout(() => {
+        btn.disabled = false;
+        status.textContent = "المخطوطة جاهزة. اختر «ابدأ الرحلة» لدخول الممر.";
+      }, 2800);
+    });
+
     window.addEventListener("pointerdown", () => {
       if (!audioCtx) sfxIntro();
     }, { once: true });
