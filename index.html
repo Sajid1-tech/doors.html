@@ -3,275 +3,600 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f1420" />
+  <link rel="manifest" href="./manifest.json" />
   <title>Doors — لعبة الأبواب</title>
   <style>
     :root {
-      --bg-1: #090c14;
-      --bg-2: #12192b;
-      --card: rgba(19, 26, 43, 0.86);
-      --border: rgba(255, 255, 255, 0.12);
-      --text: #f3f6fc;
-      --muted: #9aa7bf;
-      --gold: #f0b869;
-      --cyan: #59d0ff;
+      --bg-deep: #06080d;
+      --bg-hall: #0f1420;
+      --panel: rgba(16, 22, 34, 0.88);
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f0f4fc;
+      --muted: #8f9bb3;
+      --gold: #e5b262;
+      --gold-dim: rgba(229, 178, 98, 0.25);
+      --cyan: #57c7ff;
       --ok: #2ecc71;
-      --err: #ff5c5c;
+      --err: #ff5a5f;
     }
+
     * { box-sizing: border-box; user-select: none; }
+
     body {
       margin: 0;
       min-height: 100vh;
       font-family: "Cairo", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
-      background:
-        radial-gradient(circle at 20% 10%, rgba(89, 208, 255, 0.14), transparent 40%),
-        radial-gradient(circle at 80% 0%, rgba(240, 184, 105, 0.16), transparent 45%),
-        linear-gradient(160deg, var(--bg-1), var(--bg-2));
       color: var(--text);
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(229, 178, 98, 0.14), transparent 55%),
+        radial-gradient(circle at 15% 85%, rgba(87, 199, 255, 0.08), transparent 40%),
+        linear-gradient(180deg, var(--bg-hall), var(--bg-deep) 78%);
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 18px;
+      padding: 16px;
+      overflow-x: hidden;
     }
-    .container {
+
+    .game-shell {
       width: 100%;
-      max-width: 920px;
-      background: var(--card);
-      backdrop-filter: blur(14px);
+      max-width: 980px;
+      background: var(--panel);
+      backdrop-filter: blur(16px);
       border: 1px solid var(--border);
-      border-radius: 24px;
+      border-radius: 26px;
       padding: 24px;
-      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.72);
+      position: relative;
     }
-    .top-bar {
+
+    .header {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
       justify-content: space-between;
       align-items: center;
+      gap: 12px;
       padding-bottom: 16px;
       border-bottom: 1px solid var(--border);
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .brand-badge {
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
       width: 46px;
       height: 46px;
       border-radius: 14px;
       display: grid;
       place-items: center;
       font-size: 1.5rem;
-      background: linear-gradient(135deg, rgba(240,184,105,0.22), rgba(89,208,255,0.18));
-      border: 1px solid rgba(240,184,105,0.4);
+      background: linear-gradient(135deg, rgba(229, 178, 98, 0.2), rgba(255, 255, 255, 0.04));
+      border: 1px solid var(--gold-dim);
     }
-    .brand h1 { margin: 0; font-size: 1.45rem; }
-    .brand small { color: var(--muted); font-size: 0.85rem; }
-    .hud {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .hud-item {
-      background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(255,255,255,0.09);
-      padding: 7px 13px;
+
+    .brand h1 { margin: 0; font-size: 1.4rem; letter-spacing: 0.4px; }
+    .brand p { margin: 2px 0 0; font-size: 0.82rem; color: var(--muted); }
+
+    .hud { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .pill {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      padding: 6px 12px;
       border-radius: 999px;
-      font-size: 0.9rem;
-    }
-    .stage-banner {
-      margin: 18px 0;
-      padding: 16px 18px;
-      border-radius: 16px;
-      background: linear-gradient(90deg, rgba(240,184,105,0.12), rgba(89,208,255,0.08));
-      border: 1px solid rgba(240,184,105,0.25);
+      font-size: 0.88rem;
       display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 6px;
     }
-    .stage-banner h2 { margin: 0 0 4px; font-size: 1.15rem; color: var(--gold); }
-    .stage-banner p { margin: 0; color: var(--text); font-size: 1rem; }
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
+    .hearts { color: #ff6b72; letter-spacing: 2px; font-size: 1rem; }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 999px;
+      margin: 16px 0;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 8%;
+      background: linear-gradient(90deg, var(--gold), #ffd68a);
+      border-radius: 999px;
+      transition: width 0.5s ease;
+    }
+
+    .riddle-panel {
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.34), rgba(0, 0, 0, 0.2));
+      border: 1px solid rgba(229, 178, 98, 0.22);
+      border-radius: 18px;
+      padding: 18px 20px;
       margin-bottom: 18px;
     }
-    button.ctrl {
-      background: rgba(255,255,255,0.08);
-      color: var(--text);
-      border: 1px solid rgba(255,255,255,0.14);
+    .riddle-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .category-tag {
+      font-size: 0.8rem;
+      color: var(--gold);
+      background: rgba(229, 178, 98, 0.14);
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(229, 178, 98, 0.3);
+    }
+    .riddle-text { margin: 0; font-size: 1.08rem; line-height: 1.75; color: var(--text); }
+
+    .pattern-strip {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      padding: 10px 14px;
       border-radius: 12px;
-      padding: 10px 15px;
-      font-size: 0.92rem;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px dashed rgba(255, 255, 255, 0.14);
+      font-size: 1.35rem;
+      letter-spacing: 2px;
+    }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+    button.btn {
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-size: 0.9rem;
       cursor: pointer;
       transition: 0.2s ease;
     }
-    button.ctrl:hover { background: rgba(255,255,255,0.15); transform: translateY(-1px); }
-    .doors-stage {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
-      gap: 20px;
-      perspective: 1200px;
-      margin: 16px 0 20px;
+    button.btn:hover { background: rgba(255, 255, 255, 0.14); transform: translateY(-1px); }
+    button.btn-primary {
+      background: linear-gradient(135deg, #c99242, #e5b262);
+      color: #14110b;
+      font-weight: 700;
+      border: none;
     }
-    .door-slot {
+    button.btn-primary:hover { filter: brightness(1.08); }
+
+    .corridor {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 22px;
+      perspective: 1400px;
+      padding: 20px 14px 28px;
+      border-radius: 20px;
+      background:
+        radial-gradient(ellipse at 50% 100%, rgba(229, 178, 98, 0.08), transparent 60%),
+        linear-gradient(180deg, rgba(4, 6, 10, 0.72), rgba(10, 14, 22, 0.92));
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      box-shadow: inset 0 24px 60px rgba(0, 0, 0, 0.75);
+      margin-bottom: 18px;
+    }
+
+    .door-frame {
       position: relative;
-      height: 250px;
-      border-radius: 18px 18px 8px 8px;
-      background: radial-gradient(circle at center, rgba(240,184,105,0.22), rgba(10,14,24,0.95));
-      border: 1px solid rgba(255,255,255,0.12);
+      height: 278px;
+      border-radius: 18px 18px 6px 6px;
+      padding: 8px 8px 0;
+      background: linear-gradient(180deg, #1b2232, #0d111a);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 18px 34px rgba(0, 0, 0, 0.65);
       overflow: hidden;
     }
-    .door-panel {
+
+    .door-void {
+      position: absolute;
+      inset: 8px 8px 0;
+      border-radius: 12px 12px 0 0;
+      background: radial-gradient(circle at center, rgba(46, 204, 113, 0.25), #070b10 75%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 12px;
+      font-weight: 700;
+      color: var(--ok);
+      z-index: 1;
+    }
+
+    .door-leaf {
+      position: relative;
+      z-index: 2;
       width: 100%;
       height: 100%;
       border: none;
-      border-radius: 18px 18px 8px 8px;
-      background: linear-gradient(155deg, #4b3326, #281a13 65%, #18100c);
-      box-shadow: inset 0 0 0 5px rgba(0,0,0,0.35), 0 14px 28px rgba(0,0,0,0.5);
+      border-radius: 12px 12px 0 0;
+      padding: 14px 10px 18px;
+      cursor: pointer;
       color: var(--text);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: 18px 14px;
-      cursor: pointer;
       transform-origin: left center;
-      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
-      position: relative;
-      z-index: 2;
+      transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
+      background:
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 2px, transparent 2px, transparent 9px),
+        linear-gradient(160deg, #3c2a20, #231812 58%, #150e0a);
+      box-shadow:
+        inset 0 0 0 2px rgba(229, 178, 98, 0.16),
+        inset 0 0 26px rgba(0, 0, 0, 0.72);
     }
-    .door-slot.open .door-panel {
-      transform: rotateY(-108deg);
-      pointer-events: none;
+
+    .door-leaf:hover { filter: brightness(1.1); }
+    .door-frame.open .door-leaf { transform: rotateY(-108deg); pointer-events: none; }
+    .door-frame.wrong .door-leaf {
+      animation: shake 0.42s ease;
+      box-shadow: inset 0 0 0 2px var(--err), 0 0 20px rgba(255, 90, 95, 0.45);
     }
-    .door-slot.hinted .door-panel {
-      box-shadow: 0 0 0 2px var(--cyan), 0 0 28px rgba(89,208,255,0.55);
-    }
-    .door-slot.wrong .door-panel {
-      animation: shake 0.4s ease;
-      box-shadow: 0 0 0 2px var(--err), 0 0 24px rgba(255,92,92,0.55);
-    }
+
     @keyframes shake {
       0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-7px); }
-      75% { transform: translateX(7px); }
+      22% { transform: translateX(-7px); }
+      48% { transform: translateX(7px); }
+      74% { transform: translateX(-4px); }
     }
-    .door-tag {
-      font-size: 0.85rem;
-      padding: 4px 12px;
-      border-radius: 999px;
-      background: rgba(0,0,0,0.35);
-      color: var(--gold);
-    }
-    .door-knob {
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #ffe5b4, #b67b32);
-      box-shadow: 0 0 12px rgba(240,184,105,0.7);
-    }
-    .behind-msg {
+
+    .light-leak {
       position: absolute;
-      inset: 0;
-      display: grid;
-      place-items: center;
-      text-align: center;
-      padding: 16px;
-      font-weight: 700;
-      color: var(--ok);
-      z-index: 1;
+      bottom: 0;
+      left: 16%;
+      right: 16%;
+      height: 3px;
+      border-radius: 99px;
+      background: rgba(255, 214, 138, 0.75);
+      box-shadow: 0 0 12px 2px rgba(255, 214, 138, 0.55);
+      opacity: 0;
+      pointer-events: none;
     }
-    .hint-box {
-      min-height: 44px;
+    .door-frame.has-leak .light-leak { opacity: 1; }
+
+    .door-num {
+      font-size: 0.78rem;
+      color: var(--gold);
+      background: rgba(0, 0, 0, 0.45);
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(229, 178, 98, 0.25);
+    }
+
+    .rivets-row { display: flex; gap: 7px; justify-content: center; min-height: 10px; }
+    .rivet {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #d8c3a5, #5e4b3c);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+    }
+
+    .plaque {
+      width: 92%;
+      min-height: 52px;
+      padding: 7px 8px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.78rem;
+      line-height: 1.45;
+      color: #e4e9f2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .door-symbol { font-size: 1.85rem; line-height: 1; opacity: 0.92; }
+
+    .handle-row { width: 100%; display: flex; justify-content: flex-end; padding: 0 14px; }
+    .handle-row.left { justify-content: flex-start; }
+
+    .knob {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ffe6b3, #9e6b29);
+      box-shadow: 0 0 8px rgba(229, 178, 98, 0.45);
+    }
+    .knob.dim {
+      background: radial-gradient(circle at 35% 35%, #8a7f70, #3a332b);
+      box-shadow: none;
+    }
+
+    .status-bar {
+      min-height: 46px;
       padding: 12px 16px;
       border-radius: 14px;
-      background: rgba(0,0,0,0.28);
-      border: 1px solid rgba(255,255,255,0.08);
-      font-size: 0.96rem;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.95rem;
       line-height: 1.6;
+      text-align: center;
     }
-    .hint-box.ok { border-color: rgba(46,204,113,0.45); color: var(--ok); }
-    .hint-box.err { border-color: rgba(255,92,92,0.45); color: #ff8a8a; }
-    .hint-box.info { border-color: rgba(89,208,255,0.45); color: var(--cyan); }
+    .status-bar.ok { border-color: rgba(46, 204, 113, 0.4); color: var(--ok); }
+    .status-bar.err { border-color: rgba(255, 90, 95, 0.4); color: #ff8c90; }
+    .status-bar.info { border-color: rgba(87, 199, 255, 0.35); color: var(--cyan); }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 12, 0.88);
+      backdrop-filter: blur(10px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      z-index: 50;
+    }
+    .overlay.hidden { display: none; }
+
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      background: #121826;
+      border: 1px solid rgba(229, 178, 98, 0.35);
+      border-radius: 22px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.8);
+    }
+    .modal h2 { margin: 0 0 10px; font-size: 1.6rem; color: var(--gold); }
+    .modal p { margin: 0 0 20px; color: var(--muted); line-height: 1.75; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="top-bar">
+
+  <div class="overlay" id="startOverlay">
+    <div class="modal">
+      <div style="font-size: 3rem; margin-bottom: 10px;">🚪</div>
+      <h2>Doors — الأبواب</h2>
+      <p>
+        12 مرحلة متصاعدة من <strong>المنطق والملاحظة البصرية الدقيقة</strong>.<br>
+        لا توجد إجابات مخبأة تحت الأبواب؛ ركّز في المسامير، المقابض، النقوش، وتناقضات العبارات لتختار المخرج الصحيح.
+      </p>
+      <button class="btn btn-primary" id="startBtn" style="padding: 12px 28px; font-size: 1.05rem;">ابدأ الرحلة</button>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="endOverlay">
+    <div class="modal">
+      <div id="endIcon" style="font-size: 3rem; margin-bottom: 10px;">🏆</div>
+      <h2 id="endTitle">أنهيت المتاهة</h2>
+      <p id="endDesc"></p>
+      <button class="btn btn-primary" id="playAgainBtn" style="padding: 12px 26px;">العب من جديد</button>
+    </div>
+  </div>
+
+  <div class="game-shell">
+    <header class="header">
       <div class="brand">
-        <div class="brand-badge">🚪</div>
+        <div class="brand-icon">🚪</div>
         <div>
-          <h1>Doors — لعبة الأبواب</h1>
-          <small>تأثيرات ثلاثية الأبعاد • أصوات مولّدة برمجياً • حفظ تلقائي</small>
+          <h1>Doors — الأبواب</h1>
+          <p>منطق • ملاحظة دقيقة • أنماط</p>
         </div>
       </div>
       <div class="hud">
-        <div class="hud-item" id="hudStage">المرحلة: 1 / 10</div>
-        <div class="hud-item" id="hudBestStage">أعلى مرحلة: 1</div>
-        <div class="hud-item" id="hudScore">النقاط: 0</div>
-        <div class="hud-item" id="hudBestScore">أعلى نتيجة: 0</div>
+        <div class="pill">المرحلة: <strong id="hudStage">1 / 12</strong></div>
+        <div class="pill">النقاط: <strong id="hudScore">0</strong></div>
+        <div class="pill">الأفضل: <strong id="hudBest">0</strong></div>
+        <div class="pill">المحاولات: <span class="hearts" id="hudHearts">❤️❤️❤️</span></div>
       </div>
+    </header>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
     </div>
 
-    <div class="stage-banner">
-      <div>
-        <h2 id="stageTitle">المرحلة 1</h2>
-        <p id="stagePrompt">اختر الباب الصحيح للعبور.</p>
+    <section class="riddle-panel">
+      <div class="riddle-meta">
+        <span class="category-tag" id="stageCategory">ملاحظة بصرية</span>
+        <span style="font-size: 0.85rem; color: var(--muted);" id="stageTitle">المرحلة 1</span>
       </div>
-      <div class="hud-item" id="streakBadge">السلسلة: 0</div>
+      <p class="riddle-text" id="riddleText"></p>
+      <div class="pattern-strip" id="patternStrip" style="display:none;"></div>
+    </section>
+
+    <div class="toolbar">
+      <button class="btn" id="hintBtn">💡 تلميح (-20 نقطة)</button>
+      <button class="btn" id="muteBtn">🔊 الصوت: مفعّل</button>
+      <button class="btn" id="restartBtn">↺ إعادة الضبط</button>
     </div>
 
-    <div class="controls">
-      <button class="ctrl" id="btnHint">💡 تلميح ذكي (-10)</button>
-      <button class="ctrl" id="btnSound">🔊 اختبار الصوت</button>
-      <button class="ctrl" id="btnMute">🔇 كتم الصوت</button>
-      <button class="ctrl" id="btnRestart">🔄 إعادة اللعب</button>
-    </div>
-
-    <div class="doors-stage" id="doorsStage"></div>
-    <div class="hint-box info" id="statusBox">مرحباً بك في Doors! افتح الباب الصحيح لرفع أعلى مرحلة وأعلى نتيجة.</div>
+    <main class="corridor" id="corridor"></main>
+    <div class="status-bar info" id="statusBar">تفحّص كل باب بدقة قبل أن تطرق أي مقبض.</div>
   </div>
 
   <script>
-    const LEVELS = [
-      { title: "العتبة الأولى", prompt: "الباب الذي يبدأ به العدّ هو المفتاح.", count: 3, answer: 0, hint: "العدّ يبدأ من الباب الأول." },
-      { title: "الظل المزدوج", prompt: "أربعة أبواب؛ اختر الباب ذي الترتيب الزوجي الأول.", count: 4, answer: 1, hint: "العدد الزوجي الأول هو 2." },
-      { title: "قلب الممر", prompt: "في صف من 5 أبواب، المخرج يقع في المنتصف تماماً.", count: 5, answer: 2, hint: "منتصف 5 هو الباب الثالث." },
-      { title: "صدى الأرقام", prompt: "ناتج (2 × 2) في ترتيب الأبواب هو وجهتك.", count: 5, answer: 3, hint: "2 × 2 = 4." },
-      { title: "نهاية الطريق", prompt: "لا تلتفت للخلف؛ الباب الأخير يحمل النجاة.", count: 4, answer: 3, hint: "آخر باب في الصف." },
-      { title: "العدد الأولي", prompt: "من بين 5 أبواب، اختر أصغر عدد أولي أكبر من 2.", count: 5, answer: 2, hint: "العدد الأولي بعد 2 هو 3." },
-      { title: "توازن القوى", prompt: "نصف الستة في صف من 6 أبواب.", count: 6, answer: 2, hint: "6 ÷ 2 = 3." },
-      { title: "مفتاح الفجر", prompt: "قبل الأخير بخطوة واحدة في صف من 5 أبواب.", count: 5, answer: 3, hint: "5 - 1 = 4." },
-      { title: "المتاهة الصامتة", prompt: "الباب الثاني بعد البداية مباشرة.", count: 6, answer: 2, hint: "الباب الثالث." },
-      { title: "الباب الأخير", prompt: "آخر اختبار في هذه الجولة؛ اختر الباب الأخير.", count: 6, answer: 5, hint: "العدّ يصل إلى 6." }
+    const STAGES = [
+      {
+        type: "ملاحظة بصرية",
+        title: "المسامير الصامتة",
+        riddle: "جميع الأبواب متشابهة، إلا أن أحدها صُنع بعدد مسامير فردي في أعلى إطاره.",
+        doors: [
+          { rivets: 4, symbol: "⬡" },
+          { rivets: 4, symbol: "⬡" },
+          { rivets: 5, symbol: "⬡" },
+          { rivets: 4, symbol: "⬡" }
+        ],
+        answer: 2,
+        hint: "عدّ المسامير الصغيرة أعلى كل باب بدقة؛ ثلاثة منها تحمل 4 مسامير."
+      },
+      {
+        type: "ملاحظة بصرية",
+        title: "شقّ الضوء",
+        riddle: "الليل حالك في الممر، لكن أحد الأبواب يتسلل من أسفله خيط ضوء دافئ لا يكاد يُرى.",
+        doors: [
+          { rivets: 3, symbol: "◆" },
+          { rivets: 3, symbol: "◆", leak: true },
+          { rivets: 3, symbol: "◆" },
+          { rivets: 3, symbol: "◆" }
+        ],
+        answer: 1,
+        hint: "انظر إلى الحافة السفلية لكل باب في العتمة."
+      },
+      {
+        type: "ملاحظة بصرية",
+        title: "المقبض المعاكس",
+        riddle: "صُممت الأبواب كلها لتُفتح من نفس الجهة، باستثناء باب واحد رُكّب مقبضه على الجهة المعاكسة.",
+        doors: [
+          { rivets: 2, symbol: "◈" },
+          { rivets: 2, symbol: "◈" },
+          { rivets: 2, symbol: "◈" },
+          { rivets: 2, symbol: "◈", leftHandle: true }
+        ],
+        answer: 3,
+        hint: "راقب موضع المقبض الذهبي في أسفل كل باب."
+      },
+      {
+        type: "ملاحظة بصرية",
+        title: "المعدن الباهت",
+        riddle: "الباب الصحيح لم يُستخدم منذ زمن طويل، لذلك فقد مقبضه لمعانه الذهبي.",
+        doors: [
+          { rivets: 3, symbol: "⬢", dimKnob: true },
+          { rivets: 3, symbol: "⬢" },
+          { rivets: 3, symbol: "⬢" },
+          { rivets: 3, symbol: "⬢" }
+        ],
+        answer: 0,
+        hint: "قارن بين بريق المقابض الأربعة."
+      },
+      {
+        type: "منطق واستبعاد",
+        title: "الحارس الصادق",
+        riddle: "فوق كل باب عبارة. عبارة واحدة فقط صادقة والباقي كاذب. أي باب هو المخرج؟",
+        doors: [
+          { plaque: "المخرج ليس هنا." },
+          { plaque: "المخرج في الباب 1." },
+          { plaque: "المخرج ليس في الباب 2." },
+          { plaque: "المخرج في الباب 3." }
+        ],
+        answer: 1,
+        hint: "جرّب افتراض أن المخرج في الباب 2؛ أي العبارات تصبح صادقة؟"
+      },
+      {
+        type: "منطق واستبعاد",
+        title: "جوار الممنوع",
+        riddle: "المخرج لا يجاور الباب 1، وليس باباً زوجياً، ولا يحمل الرقم 5.",
+        doors: [
+          { symbol: "I" },
+          { symbol: "II" },
+          { symbol: "III" },
+          { symbol: "IV" },
+          { symbol: "V" }
+        ],
+        answer: 2,
+        hint: "استبعد 1 (المعطى)، 2 (يجاور 1 وزوجي)، 4 (زوجي)، 5 (ممنوع)."
+      },
+      {
+        type: "منطق واستبعاد",
+        title: "كشف التناقض",
+        riddle: "اقرأ النقوش جيداً: العبارات التي تقول «المخرج في الباب التالي» غير صحيحة إذا كان هناك بابان يشتركان في نفس الادعاء.",
+        doors: [
+          { plaque: "المخرج في الباب 3." },
+          { plaque: "المخرج في الباب 3." },
+          { plaque: "المخرج ليس في 1 أو 2." },
+          { plaque: "المخرج هنا." }
+        ],
+        answer: 3,
+        hint: "الباب 1 و2 يتفقان، لذا إذا كذبا معاً فالمخرج ليس في 3."
+      },
+      {
+        type: "منطق واستبعاد",
+        title: "شرط القسمة",
+        riddle: "من بين 6 أبواب، المخرج يقبل القسمة على 2 وعلى 3 معاً دون باقٍ.",
+        doors: [
+          { symbol: "1" }, { symbol: "2" }, { symbol: "3" },
+          { symbol: "4" }, { symbol: "5" }, { symbol: "6" }
+        ],
+        answer: 5,
+        hint: "أصغر عدد موجب يقبل القسمة على 2 و3 معاً هو 6."
+      },
+      {
+        type: "أنماط وتسلسل",
+        title: "الرمز المفقود",
+        riddle: "أكمل النمط التالي باختيار الباب الذي يحمل الرمز الصحيح:",
+        pattern: ["●", "▲", "■", "●", "▲", "؟"],
+        doors: [
+          { symbol: "●" },
+          { symbol: "◆" },
+          { symbol: "■" },
+          { symbol: "▲" }
+        ],
+        answer: 2,
+        hint: "النمط يتكرر كل 3 رموز: دائرة، مثلث، مربع."
+      },
+      {
+        type: "أنماط وتسلسل",
+        title: "الزيادة المتصاعدة",
+        riddle: "الأعداد تتزايد بفرق يتضاعف كل مرة. اختر الباب الذي يمثّل العدد المفقود:",
+        pattern: ["2", "4", "8", "14", "؟"],
+        doors: [
+          { symbol: "20" },
+          { symbol: "22" },
+          { symbol: "24" },
+          { symbol: "28" }
+        ],
+        answer: 1,
+        hint: "الفروق هي: +2 ثم +4 ثم +6، فالفرق القادم +8."
+      },
+      {
+        type: "أنماط وتسلسل",
+        title: "انعكاس المسامير",
+        riddle: "تزداد المسامير في الأبواب من اليمين إلى اليسار بنمط ثابت، لكن أحد الأبواب كسر القاعدة ويجب فتحه.",
+        doors: [
+          { rivets: 2, symbol: "✧" },
+          { rivets: 3, symbol: "✧" },
+          { rivets: 5, symbol: "✧" },
+          { rivets: 5, symbol: "✧" }
+        ],
+        answer: 2,
+        hint: "التسلسل الصحيح 2، 3، 4، 5؛ أي باب خرج عن الترتيب؟"
+      },
+      {
+        type: "العتبة الأخيرة",
+        title: "الاختبار المزدوج",
+        riddle: "المرحلة الأخيرة: الباب الصحيح يحمل عدداً فردياً من المسامير، ومقبضه باهت بدون لمعان.",
+        doors: [
+          { rivets: 4, dimKnob: true, symbol: "♛" },
+          { rivets: 3, symbol: "♛" },
+          { rivets: 5, dimKnob: true, symbol: "♛" },
+          { rivets: 2, symbol: "♛" }
+        ],
+        answer: 2,
+        hint: "تحقّق من الشرطين معاً: مقبض باهت + عدد مسامير فردي (5)."
+      }
     ];
 
-    let stage = 0;
+    let stageIdx = 0;
     let score = 0;
-    let streak = 0;
+    let lives = 3;
     let muted = false;
+    let locked = false;
     let audioCtx = null;
 
-    let bestScore = Number(localStorage.getItem("doors_v1_best_score") || 0);
-    let bestStage = Number(localStorage.getItem("doors_v1_best_stage") || 1);
+    let bestScore = Number(localStorage.getItem("doors_logic_best") || 0);
 
-    const stageEl = document.getElementById("doorsStage");
-    const statusBox = document.getElementById("statusBox");
+    const corridor = document.getElementById("corridor");
+    const statusBar = document.getElementById("statusBar");
+    const patternStrip = document.getElementById("patternStrip");
 
-    function tone(freq, dur = 0.16, wave = "sine") {
+    function playTone(freq, dur = 0.16, type = "sine") {
       if (muted) return;
       try {
         audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
-        osc.type = wave;
+        osc.type = type;
         osc.frequency.value = freq;
-        gain.gain.value = 0.08;
+        gain.gain.value = 0.06;
         osc.connect(gain);
         gain.connect(audioCtx.destination);
         osc.start();
@@ -279,130 +604,162 @@
       } catch (_) {}
     }
 
-    function setStatus(msg, type = "info") {
-      statusBox.textContent = msg;
-      statusBox.className = `hint-box ${type}`;
-    }
-
-    function saveProgress() {
-      if (score > bestScore) {
-        bestScore = score;
-        localStorage.setItem("doors_v1_best_score", String(bestScore));
-      }
-      const reached = Math.min(stage + 1, LEVELS.length);
-      if (reached > bestStage) {
-        bestStage = reached;
-        localStorage.setItem("doors_v1_best_stage", String(bestStage));
-      }
+    function setStatus(msg, kind = "info") {
+      statusBar.textContent = msg;
+      statusBar.className = `status-bar ${kind}`;
     }
 
     function updateHUD() {
-      document.getElementById("hudStage").textContent = `المرحلة: ${Math.min(stage + 1, LEVELS.length)} / ${LEVELS.length}`;
-      document.getElementById("hudBestStage").textContent = `أعلى مرحلة: ${bestStage}`;
-      document.getElementById("hudScore").textContent = `النقاط: ${score}`;
-      document.getElementById("hudBestScore").textContent = `أعلى نتيجة: ${bestScore}`;
-      document.getElementById("streakBadge").textContent = `السلسلة: ${streak}`;
+      document.getElementById("hudStage").textContent = `${Math.min(stageIdx + 1, STAGES.length)} / ${STAGES.length}`;
+      document.getElementById("hudScore").textContent = String(score);
+      document.getElementById("hudBest").textContent = String(bestScore);
+      document.getElementById("hudHearts").textContent = "❤️".repeat(Math.max(0, lives)) + "🖤".repeat(Math.max(0, 3 - lives));
+      const pct = ((stageIdx) / STAGES.length) * 100;
+      document.getElementById("progressFill").style.width = `${Math.max(4, pct)}%`;
     }
 
-    function render() {
+    function showEnd(won) {
+      document.getElementById("endOverlay").classList.remove("hidden");
+      document.getElementById("endIcon").textContent = won ? "🏆" : "🗝️";
+      document.getElementById("endTitle").textContent = won ? "مبروك! اجتزت جميع الأبواب" : "انتهت المحاولات";
+      document.getElementById("endDesc").textContent = won
+        ? `أتممت المراحل الـ 12 بنجاح! مجموع نقاطك: ${score} (الأفضل: ${bestScore}).`
+        : `توقفت عند المرحلة ${stageIdx + 1} من 12. مجموع نقاطك: ${score} (الأفضل: ${bestScore}).`;
+    }
+
+    function renderStage() {
+      locked = false;
       updateHUD();
-      if (stage >= LEVELS.length) {
-        document.getElementById("stageTitle").textContent = "اكتملت جميع الأبواب!";
-        document.getElementById("stagePrompt").textContent = `أنهيت الرحلة بمجموع ${score} نقطة. اضغط «إعادة اللعب» لبدء جولة جديدة.`;
-        stageEl.innerHTML = "";
-        tone(587.33, 0.2, "triangle");
-        setTimeout(() => tone(880, 0.35, "triangle"), 160);
-        return;
-      }
+      const s = STAGES[stageIdx];
+      document.getElementById("stageCategory").textContent = s.type;
+      document.getElementById("stageTitle").textContent = `${s.title} — المرحلة ${stageIdx + 1}`;
+      document.getElementById("riddleText").textContent = s.riddle;
 
-      const lvl = LEVELS[stage];
-      document.getElementById("stageTitle").textContent = `${lvl.title} (المرحلة ${stage + 1})`;
-      document.getElementById("stagePrompt").textContent = lvl.prompt;
-      stageEl.innerHTML = "";
-
-      for (let i = 0; i < lvl.count; i++) {
-        const slot = document.createElement("div");
-        slot.className = "door-slot";
-
-        const behind = document.createElement("div");
-        behind.className = "behind-msg";
-        behind.textContent = i === lvl.answer ? "✨ المخرج مفتوح" : "🔒 مسدود";
-
-        const panel = document.createElement("button");
-        panel.type = "button";
-        panel.className = "door-panel";
-        panel.innerHTML = `
-          <span class="door-tag">باب ${i + 1}</span>
-          <span style="font-size:2.1rem;">🚪</span>
-          <span class="door-knob"></span>
-        `;
-        panel.addEventListener("click", () => onPick(i, slot));
-
-        slot.appendChild(behind);
-        slot.appendChild(panel);
-        stageEl.appendChild(slot);
-      }
-    }
-
-    function onPick(index, slot) {
-      const lvl = LEVELS[stage];
-      if (index === lvl.answer) {
-        slot.classList.add("open");
-        streak += 1;
-        score += 25 + streak * 5;
-        saveProgress();
-        updateHUD();
-        tone(523.25, 0.14, "triangle");
-        setTimeout(() => tone(783.99, 0.24, "triangle"), 120);
-        setStatus(`أحسنت! انفتح الباب ${index + 1} بنجاح.`, "ok");
-        stage += 1;
-        setTimeout(render, 850);
+      if (s.pattern) {
+        patternStrip.style.display = "flex";
+        patternStrip.innerHTML = s.pattern.map(item => `<span>${item}</span>`).join('<span style="opacity:.35">→</span>');
       } else {
-        streak = 0;
-        score = Math.max(0, score - 10);
-        saveProgress();
+        patternStrip.style.display = "none";
+        patternStrip.innerHTML = "";
+      }
+
+      corridor.innerHTML = "";
+      s.doors.forEach((d, idx) => {
+        const frame = document.createElement("div");
+        frame.className = "door-frame" + (d.leak ? " has-leak" : "");
+
+        const voidEl = document.createElement("div");
+        voidEl.className = "door-void";
+        voidEl.innerHTML = `<div style="font-size:1.8rem;margin-bottom:6px;">✨</div><div>مخرج مفتوح</div>`;
+
+        const leaf = document.createElement("button");
+        leaf.type = "button";
+        leaf.className = "door-leaf";
+
+        const rivetsHtml = d.rivets
+          ? `<div class="rivets-row">${'<span class="rivet"></span>'.repeat(d.rivets)}</div>`
+          : `<div class="rivets-row"></div>`;
+
+        const centerHtml = d.plaque
+          ? `<div class="plaque">${d.plaque}</div>`
+          : `<div class="door-symbol">${d.symbol || "◈"}</div>`;
+
+        leaf.innerHTML = `
+          ${rivetsHtml}
+          <span class="door-num">باب ${idx + 1}</span>
+          ${centerHtml}
+          <div class="handle-row ${d.leftHandle ? "left" : ""}">
+            <span class="knob ${d.dimKnob ? "dim" : ""}"></span>
+          </div>
+          <div class="light-leak"></div>
+        `;
+
+        leaf.addEventListener("click", () => handlePick(idx, frame));
+        frame.appendChild(voidEl);
+        frame.appendChild(leaf);
+        corridor.appendChild(frame);
+      });
+    }
+
+    function handlePick(idx, frame) {
+      if (locked) return;
+      const s = STAGES[stageIdx];
+
+      if (idx === s.answer) {
+        locked = true;
+        frame.classList.add("open");
+        score += 100;
+        if (score > bestScore) {
+          bestScore = score;
+          localStorage.setItem("doors_logic_best", String(bestScore));
+        }
+        playTone(440, 0.14, "triangle");
+        setTimeout(() => playTone(660, 0.24, "triangle"), 120);
+        setStatus(`إجابة دقيقة! الباب ${idx + 1} هو المخرج.`, "ok");
+        stageIdx += 1;
         updateHUD();
-        slot.classList.remove("wrong");
-        void slot.offsetWidth;
-        slot.classList.add("wrong");
-        tone(160, 0.26, "sawtooth");
-        setStatus(`الباب ${index + 1} مغلق! حاول مجدداً.`, "err");
+
+        setTimeout(() => {
+          if (stageIdx >= STAGES.length) {
+            document.getElementById("progressFill").style.width = "100%";
+            showEnd(true);
+          } else {
+            renderStage();
+          }
+        }, 950);
+      } else {
+        lives -= 1;
+        score = Math.max(0, score - 25);
+        playTone(145, 0.26, "sawtooth");
+        frame.classList.remove("wrong");
+        void frame.offsetWidth;
+        frame.classList.add("wrong");
+        setStatus(`الباب ${idx + 1} مغلق! فقدت محاولة واحدة (-25 نقطة).`, "err");
+        updateHUD();
+
+        if (lives <= 0) {
+          locked = true;
+          setTimeout(() => showEnd(false), 650);
+        }
       }
     }
 
-    document.getElementById("btnHint").addEventListener("click", () => {
-      if (stage >= LEVELS.length) return;
-      score = Math.max(0, score - 10);
-      saveProgress();
-      updateHUD();
-      const lvl = LEVELS[stage];
-      const slots = stageEl.querySelectorAll(".door-slot");
-      if (slots[lvl.answer]) slots[lvl.answer].classList.add("hinted");
-      tone(660, 0.15, "sine");
-      setStatus(`تلميح ذكي: ${lvl.hint}`, "info");
-    });
-
-    document.getElementById("btnSound").addEventListener("click", () => {
-      tone(440, 0.14, "sine");
-      setTimeout(() => tone(660, 0.18, "triangle"), 130);
-      setStatus("تم تشغيل اختبار المؤثرات الصوتية.", "info");
-    });
-
-    document.getElementById("btnMute").addEventListener("click", (e) => {
-      muted = !muted;
-      e.currentTarget.textContent = muted ? "🔊 تشغيل الصوت" : "🔇 كتم الصوت";
-      setStatus(muted ? "تم كتم الصوت." : "تم تفعيل الصوت.", "info");
-    });
-
-    document.getElementById("btnRestart").addEventListener("click", () => {
-      stage = 0;
+    function resetGame() {
+      stageIdx = 0;
       score = 0;
-      streak = 0;
-      render();
-      setStatus("بدأت جولة جديدة من لعبة Doors.", "info");
+      lives = 3;
+      document.getElementById("endOverlay").classList.add("hidden");
+      renderStage();
+      setStatus("تفحّص كل باب بدقة قبل أن تطرق أي مقبض.", "info");
+    }
+
+    document.getElementById("startBtn").addEventListener("click", () => {
+      document.getElementById("startOverlay").classList.add("hidden");
+      renderStage();
     });
 
-    render();
+    document.getElementById("playAgainBtn").addEventListener("click", resetGame);
+    document.getElementById("restartBtn").addEventListener("click", resetGame);
+
+    document.getElementById("hintBtn").addEventListener("click", () => {
+      const s = STAGES[stageIdx];
+      if (!s) return;
+      score = Math.max(0, score - 20);
+      updateHUD();
+      setStatus(`تلميح: ${s.hint}`, "info");
+    });
+
+    document.getElementById("muteBtn").addEventListener("click", (e) => {
+      muted = !muted;
+      e.currentTarget.textContent = muted ? "🔇 الصوت: مكتوم" : "🔊 الصوت: مفعّل";
+    });
+
+    // Register Service Worker for offline PWA support
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
