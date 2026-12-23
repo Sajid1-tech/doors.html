@@ -3,315 +3,406 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Doors | لعبة الأبواب</title>
+  <title>Doors — لعبة الأبواب</title>
   <style>
     :root {
-      --bg: #0b0d12;
-      --panel: #141822;
-      --text: #eef1f7;
-      --muted: #9aa4b8;
-      --accent: #e0a96d;
-      --danger: #d9534f;
+      --bg-1: #090c14;
+      --bg-2: #12192b;
+      --card: rgba(19, 26, 43, 0.86);
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f3f6fc;
+      --muted: #9aa7bf;
+      --gold: #f0b869;
+      --cyan: #59d0ff;
       --ok: #2ecc71;
+      --err: #ff5c5c;
     }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; user-select: none; }
     body {
       margin: 0;
       min-height: 100vh;
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
-      background: radial-gradient(circle at top, #1b2234, var(--bg) 65%);
+      font-family: "Cairo", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(89, 208, 255, 0.14), transparent 40%),
+        radial-gradient(circle at 80% 0%, rgba(240, 184, 105, 0.16), transparent 45%),
+        linear-gradient(160deg, var(--bg-1), var(--bg-2));
       color: var(--text);
       display: flex;
-      align-items: center;
       justify-content: center;
+      align-items: center;
       padding: 18px;
     }
-    .app {
+    .container {
       width: 100%;
-      max-width: 780px;
-      background: rgba(20, 24, 34, 0.92);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 18px;
+      max-width: 920px;
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
       padding: 24px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65);
     }
-    header {
+    .top-bar {
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      padding-bottom: 14px;
-      margin-bottom: 18px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
     }
-    h1 { margin: 0; font-size: 1.5rem; letter-spacing: 0.5px; }
-    .stats {
+    .brand {
       display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      font-size: 0.9rem;
-      color: var(--muted);
+      align-items: center;
+      gap: 12px;
     }
-    .pill {
-      background: rgba(255, 255, 255, 0.06);
-      padding: 6px 12px;
+    .brand-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 1.5rem;
+      background: linear-gradient(135deg, rgba(240,184,105,0.22), rgba(89,208,255,0.18));
+      border: 1px solid rgba(240,184,105,0.4);
+    }
+    .brand h1 { margin: 0; font-size: 1.45rem; }
+    .brand small { color: var(--muted); font-size: 0.85rem; }
+    .hud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .hud-item {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.09);
+      padding: 7px 13px;
       border-radius: 999px;
+      font-size: 0.9rem;
     }
-    .riddle-box {
-      background: rgba(0, 0, 0, 0.28);
-      border-inline-start: 4px solid var(--accent);
-      padding: 16px;
-      border-radius: 12px;
-      margin-bottom: 18px;
-    }
-    .riddle-title {
-      font-size: 0.85rem;
-      color: var(--accent);
-      margin-bottom: 6px;
-    }
-    .riddle-text {
-      margin: 0;
-      font-size: 1.08rem;
-      line-height: 1.7;
-    }
-    .clue-row {
+    .stage-banner {
+      margin: 18px 0;
+      padding: 16px 18px;
+      border-radius: 16px;
+      background: linear-gradient(90deg, rgba(240,184,105,0.12), rgba(89,208,255,0.08));
+      border: 1px solid rgba(240,184,105,0.25);
       display: flex;
-      gap: 10px;
       flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .stage-banner h2 { margin: 0 0 4px; font-size: 1.15rem; color: var(--gold); }
+    .stage-banner p { margin: 0; color: var(--text); font-size: 1rem; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
       margin-bottom: 18px;
     }
-    button {
-      border: none;
-      border-radius: 10px;
-      padding: 10px 14px;
+    button.ctrl {
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 12px;
+      padding: 10px 15px;
       font-size: 0.92rem;
       cursor: pointer;
-      color: var(--text);
-      background: #242b3d;
-      transition: transform 0.15s ease, background 0.2s ease;
+      transition: 0.2s ease;
     }
-    button:hover { background: #2f3850; }
-    button:active { transform: scale(0.98); }
-    .doors {
+    button.ctrl:hover { background: rgba(255,255,255,0.15); transform: translateY(-1px); }
+    .doors-stage {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-      gap: 16px;
-      perspective: 900px;
-      margin-bottom: 18px;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 20px;
+      perspective: 1200px;
+      margin: 16px 0 20px;
     }
-    .door {
+    .door-slot {
       position: relative;
-      height: 210px;
-      border-radius: 14px 14px 6px 6px;
-      background: linear-gradient(160deg, #3a2a22, #1f1713);
-      border: 2px solid rgba(224, 169, 109, 0.32);
+      height: 250px;
+      border-radius: 18px 18px 8px 8px;
+      background: radial-gradient(circle at center, rgba(240,184,105,0.22), rgba(10,14,24,0.95));
+      border: 1px solid rgba(255,255,255,0.12);
+      overflow: hidden;
+    }
+    .door-panel {
+      width: 100%;
+      height: 100%;
+      border: none;
+      border-radius: 18px 18px 8px 8px;
+      background: linear-gradient(155deg, #4b3326, #281a13 65%, #18100c);
+      box-shadow: inset 0 0 0 5px rgba(0,0,0,0.35), 0 14px 28px rgba(0,0,0,0.5);
+      color: var(--text);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: 16px 12px;
-      box-shadow: inset 0 0 0 4px rgba(0, 0, 0, 0.28), 0 12px 24px rgba(0, 0, 0, 0.45);
-      transition: transform 0.35s ease, border-color 0.25s ease;
+      padding: 18px 14px;
+      cursor: pointer;
+      transform-origin: left center;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+      position: relative;
+      z-index: 2;
     }
-    .door:hover {
-      transform: translateY(-4px);
-      border-color: var(--accent);
+    .door-slot.open .door-panel {
+      transform: rotateY(-108deg);
+      pointer-events: none;
     }
-    .door-num {
+    .door-slot.hinted .door-panel {
+      box-shadow: 0 0 0 2px var(--cyan), 0 0 28px rgba(89,208,255,0.55);
+    }
+    .door-slot.wrong .door-panel {
+      animation: shake 0.4s ease;
+      box-shadow: 0 0 0 2px var(--err), 0 0 24px rgba(255,92,92,0.55);
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-7px); }
+      75% { transform: translateX(7px); }
+    }
+    .door-tag {
       font-size: 0.85rem;
-      color: var(--muted);
-      background: rgba(0, 0, 0, 0.35);
-      padding: 4px 10px;
+      padding: 4px 12px;
       border-radius: 999px;
+      background: rgba(0,0,0,0.35);
+      color: var(--gold);
     }
-    .door-emblem {
-      font-size: 2rem;
-      opacity: 0.9;
-    }
-    .lock {
-      width: 14px;
-      height: 14px;
+    .door-knob {
+      width: 18px;
+      height: 18px;
       border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 10px rgba(224, 169, 109, 0.55);
+      background: radial-gradient(circle at 35% 35%, #ffe5b4, #b67b32);
+      box-shadow: 0 0 12px rgba(240,184,105,0.7);
     }
-    .door.pulse { animation: pulseGlow 0.9s ease 2; }
-    @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 0 0 rgba(224, 169, 109, 0); }
-      50% { box-shadow: 0 0 24px rgba(224, 169, 109, 0.9); }
-    }
-    .status {
-      min-height: 28px;
-      font-size: 0.98rem;
+    .behind-msg {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
       text-align: center;
-      padding: 8px;
-      border-radius: 10px;
+      padding: 16px;
+      font-weight: 700;
+      color: var(--ok);
+      z-index: 1;
     }
-    .status.ok { color: var(--ok); background: rgba(46, 204, 113, 0.12); }
-    .status.err { color: #ff7b76; background: rgba(217, 83, 79, 0.14); }
-    .status.info { color: var(--accent); background: rgba(224, 169, 109, 0.12); }
+    .hint-box {
+      min-height: 44px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: rgba(0,0,0,0.28);
+      border: 1px solid rgba(255,255,255,0.08);
+      font-size: 0.96rem;
+      line-height: 1.6;
+    }
+    .hint-box.ok { border-color: rgba(46,204,113,0.45); color: var(--ok); }
+    .hint-box.err { border-color: rgba(255,92,92,0.45); color: #ff8a8a; }
+    .hint-box.info { border-color: rgba(89,208,255,0.45); color: var(--cyan); }
   </style>
 </head>
 <body>
-  <div class="app">
-    <header>
-      <h1>🚪 Doors — الأبواب</h1>
-      <div class="stats">
-        <span class="pill" id="stagePill">المرحلة: 1 / 12</span>
-        <span class="pill" id="scorePill">النقاط: 0</span>
-        <span class="pill" id="bestPill">الأفضل: 0</span>
+  <div class="container">
+    <div class="top-bar">
+      <div class="brand">
+        <div class="brand-badge">🚪</div>
+        <div>
+          <h1>Doors — لعبة الأبواب</h1>
+          <small>تأثيرات ثلاثية الأبعاد • أصوات مولّدة برمجياً • حفظ تلقائي</small>
+        </div>
       </div>
-    </header>
-
-    <section class="riddle-box">
-      <div class="riddle-title" id="stageType">لغز منطقي</div>
-      <p class="riddle-text" id="riddleText"></p>
-    </section>
-
-    <div class="clue-row">
-      <button type="button" id="soundBtn">🔊 نبضة صوتية (تكلفة 15)</button>
-      <button type="button" id="hintBtn">💡 تلميح مشفّر (تكلفة 25)</button>
-      <button type="button" id="resetBtn">↺ إعادة من البداية</button>
+      <div class="hud">
+        <div class="hud-item" id="hudStage">المرحلة: 1 / 10</div>
+        <div class="hud-item" id="hudBestStage">أعلى مرحلة: 1</div>
+        <div class="hud-item" id="hudScore">النقاط: 0</div>
+        <div class="hud-item" id="hudBestScore">أعلى نتيجة: 0</div>
+      </div>
     </div>
 
-    <div class="doors" id="doorsGrid"></div>
-    <div class="status" id="statusMsg">اختر باباً بحذر؛ لا توجد إجابات مكتوبة تحت الأبواب.</div>
+    <div class="stage-banner">
+      <div>
+        <h2 id="stageTitle">المرحلة 1</h2>
+        <p id="stagePrompt">اختر الباب الصحيح للعبور.</p>
+      </div>
+      <div class="hud-item" id="streakBadge">السلسلة: 0</div>
+    </div>
+
+    <div class="controls">
+      <button class="ctrl" id="btnHint">💡 تلميح ذكي (-10)</button>
+      <button class="ctrl" id="btnSound">🔊 اختبار الصوت</button>
+      <button class="ctrl" id="btnMute">🔇 كتم الصوت</button>
+      <button class="ctrl" id="btnRestart">🔄 إعادة اللعب</button>
+    </div>
+
+    <div class="doors-stage" id="doorsStage"></div>
+    <div class="hint-box info" id="statusBox">مرحباً بك في Doors! افتح الباب الصحيح لرفع أعلى مرحلة وأعلى نتيجة.</div>
   </div>
 
   <script>
-    const STAGES = [
-      { type: "منطق", riddle: "أربعة أبواب متشابهة. الباب الصحيح يحمل رقم أول عدد زوجي بعد الواحد.", doors: 4, correct: 1, hint: "العدد الزوجي الأول بعد 1 هو 2." },
-      { type: "تاريخ", riddle: "عدد أيام الأسبوع يحدد الباب؛ إن تجاوز العدد عدد الأبواب فخذ الباقي بدءاً من 1.", doors: 4, correct: 2, hint: "7 ÷ 4 الباقي 3 → الباب الثالث." },
-      { type: "ملاحظة", riddle: "الباب الذي يسبق منتصف الصف مباشرة هو المخرج.", doors: 5, correct: 1, hint: "في صف من 5 أبواب، المنتصف هو 3 والذي يسبقه هو 2." },
-      { type: "حساب", riddle: "ناتج (3 × 3) - 5 يدل على ترتيب الباب.", doors: 5, correct: 3, hint: "9 - 5 = 4." },
-      { type: "تسلسل", riddle: "المتتابعة: 1، 2، 4، ... الباب التالي هو قيمة العنصر الثالث.", doors: 4, correct: 3, hint: "الضرب في 2." },
-      { type: "منطق", riddle: "ليست الأول ولا الأخير، ورقمها فردي في مجموعة من 5 أبواب.", doors: 5, correct: 2, hint: "الأرقام الفردية بين 2 و4 هي 3." },
-      { type: "ذاكرة", riddle: "استمع للنبضة الصوتية أو جرّب المنطق: مجموع أضلاع المثلث ناقص 1.", doors: 4, correct: 1, hint: "3 - 1 = 2." },
-      { type: "شيفرة", riddle: "في أبجدية الترتيب: الحرف الرابع هو (د). اختر الباب الموافق لنصفه (2).", doors: 6, correct: 1, hint: "الباب الثاني." },
-      { type: "استبعاد", riddle: "الباب الصحيح هو الوحيد الذي يقبل القسمة على نفسه وعلى 5 من بين 5 أبواب.", doors: 5, correct: 4, hint: "آخر باب في الصف." },
-      { type: "منطق", riddle: "إذا كان الباب 1 كاذباً والباب 6 كاذباً، فالمخرج يقع في المنتصف بينهما.", doors: 6, correct: 2, hint: "بين 1 و6 يقع 3 أو 4؛ جرّب النبضة الصوتية." },
-      { type: "حساب", riddle: "الجذر التربيعي لـ 16 ناقص 1.", doors: 5, correct: 2, hint: "4 - 1 = 3." },
-      { type: "العتبة الأخيرة", riddle: "الخلاص في الباب الأخير؛ لا تتردد بعد كل ما مررت به.", doors: 6, correct: 5, hint: "العدّ يبدأ من 1 إلى 6." }
+    const LEVELS = [
+      { title: "العتبة الأولى", prompt: "الباب الذي يبدأ به العدّ هو المفتاح.", count: 3, answer: 0, hint: "العدّ يبدأ من الباب الأول." },
+      { title: "الظل المزدوج", prompt: "أربعة أبواب؛ اختر الباب ذي الترتيب الزوجي الأول.", count: 4, answer: 1, hint: "العدد الزوجي الأول هو 2." },
+      { title: "قلب الممر", prompt: "في صف من 5 أبواب، المخرج يقع في المنتصف تماماً.", count: 5, answer: 2, hint: "منتصف 5 هو الباب الثالث." },
+      { title: "صدى الأرقام", prompt: "ناتج (2 × 2) في ترتيب الأبواب هو وجهتك.", count: 5, answer: 3, hint: "2 × 2 = 4." },
+      { title: "نهاية الطريق", prompt: "لا تلتفت للخلف؛ الباب الأخير يحمل النجاة.", count: 4, answer: 3, hint: "آخر باب في الصف." },
+      { title: "العدد الأولي", prompt: "من بين 5 أبواب، اختر أصغر عدد أولي أكبر من 2.", count: 5, answer: 2, hint: "العدد الأولي بعد 2 هو 3." },
+      { title: "توازن القوى", prompt: "نصف الستة في صف من 6 أبواب.", count: 6, answer: 2, hint: "6 ÷ 2 = 3." },
+      { title: "مفتاح الفجر", prompt: "قبل الأخير بخطوة واحدة في صف من 5 أبواب.", count: 5, answer: 3, hint: "5 - 1 = 4." },
+      { title: "المتاهة الصامتة", prompt: "الباب الثاني بعد البداية مباشرة.", count: 6, answer: 2, hint: "الباب الثالث." },
+      { title: "الباب الأخير", prompt: "آخر اختبار في هذه الجولة؛ اختر الباب الأخير.", count: 6, answer: 5, hint: "العدّ يصل إلى 6." }
     ];
 
-    let stageIndex = 0;
+    let stage = 0;
     let score = 0;
-    let best = Number(localStorage.getItem("doors_best_score") || 0);
+    let streak = 0;
+    let muted = false;
     let audioCtx = null;
 
-    const doorsGrid = document.getElementById("doorsGrid");
-    const statusMsg = document.getElementById("statusMsg");
+    let bestScore = Number(localStorage.getItem("doors_v1_best_score") || 0);
+    let bestStage = Number(localStorage.getItem("doors_v1_best_stage") || 1);
 
-    function playTone(freq, duration = 0.18, type = "sine") {
+    const stageEl = document.getElementById("doorsStage");
+    const statusBox = document.getElementById("statusBox");
+
+    function tone(freq, dur = 0.16, wave = "sine") {
+      if (muted) return;
       try {
         audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
-        osc.type = type;
+        osc.type = wave;
         osc.frequency.value = freq;
         gain.gain.value = 0.08;
         osc.connect(gain);
         gain.connect(audioCtx.destination);
         osc.start();
-        osc.stop(audioCtx.currentTime + duration);
+        osc.stop(audioCtx.currentTime + dur);
       } catch (_) {}
     }
 
+    function setStatus(msg, type = "info") {
+      statusBox.textContent = msg;
+      statusBox.className = `hint-box ${type}`;
+    }
+
+    function saveProgress() {
+      if (score > bestScore) {
+        bestScore = score;
+        localStorage.setItem("doors_v1_best_score", String(bestScore));
+      }
+      const reached = Math.min(stage + 1, LEVELS.length);
+      if (reached > bestStage) {
+        bestStage = reached;
+        localStorage.setItem("doors_v1_best_stage", String(bestStage));
+      }
+    }
+
     function updateHUD() {
-      document.getElementById("stagePill").textContent = `المرحلة: ${Math.min(stageIndex + 1, STAGES.length)} / ${STAGES.length}`;
-      document.getElementById("scorePill").textContent = `النقاط: ${score}`;
-      document.getElementById("bestPill").textContent = `الأفضل: ${best}`;
+      document.getElementById("hudStage").textContent = `المرحلة: ${Math.min(stage + 1, LEVELS.length)} / ${LEVELS.length}`;
+      document.getElementById("hudBestStage").textContent = `أعلى مرحلة: ${bestStage}`;
+      document.getElementById("hudScore").textContent = `النقاط: ${score}`;
+      document.getElementById("hudBestScore").textContent = `أعلى نتيجة: ${bestScore}`;
+      document.getElementById("streakBadge").textContent = `السلسلة: ${streak}`;
     }
 
-    function setStatus(text, kind = "info") {
-      statusMsg.textContent = text;
-      statusMsg.className = `status ${kind}`;
-    }
-
-    function renderStage() {
-      if (stageIndex >= STAGES.length) {
-        doorsGrid.innerHTML = "";
-        document.getElementById("stageType").textContent = "اكتملت الرحلة";
-        document.getElementById("riddleText").textContent = `مبروك! فتحت جميع الأبواب الـ 12 بنجاح بمجموع ${score} نقطة.`;
-        setStatus("يمكنك الضغط على «إعادة من البداية» لتحسين نتيجتك.", "ok");
-        playTone(660, 0.35, "triangle");
+    function render() {
+      updateHUD();
+      if (stage >= LEVELS.length) {
+        document.getElementById("stageTitle").textContent = "اكتملت جميع الأبواب!";
+        document.getElementById("stagePrompt").textContent = `أنهيت الرحلة بمجموع ${score} نقطة. اضغط «إعادة اللعب» لبدء جولة جديدة.`;
+        stageEl.innerHTML = "";
+        tone(587.33, 0.2, "triangle");
+        setTimeout(() => tone(880, 0.35, "triangle"), 160);
         return;
       }
 
-      const stage = STAGES[stageIndex];
-      document.getElementById("stageType").textContent = `لغز ${stage.type}`;
-      document.getElementById("riddleText").textContent = stage.riddle;
-      doorsGrid.innerHTML = "";
+      const lvl = LEVELS[stage];
+      document.getElementById("stageTitle").textContent = `${lvl.title} (المرحلة ${stage + 1})`;
+      document.getElementById("stagePrompt").textContent = lvl.prompt;
+      stageEl.innerHTML = "";
 
-      for (let i = 0; i < stage.doors; i++) {
-        const door = document.createElement("button");
-        door.type = "button";
-        door.className = "door";
-        door.dataset.index = i;
-        door.innerHTML = `
-          <span class="door-num">باب ${i + 1}</span>
-          <span class="door-emblem">🚪</span>
-          <span class="lock"></span>
+      for (let i = 0; i < lvl.count; i++) {
+        const slot = document.createElement("div");
+        slot.className = "door-slot";
+
+        const behind = document.createElement("div");
+        behind.className = "behind-msg";
+        behind.textContent = i === lvl.answer ? "✨ المخرج مفتوح" : "🔒 مسدود";
+
+        const panel = document.createElement("button");
+        panel.type = "button";
+        panel.className = "door-panel";
+        panel.innerHTML = `
+          <span class="door-tag">باب ${i + 1}</span>
+          <span style="font-size:2.1rem;">🚪</span>
+          <span class="door-knob"></span>
         `;
-        door.addEventListener("click", () => handleDoorClick(i, door));
-        doorsGrid.appendChild(door);
+        panel.addEventListener("click", () => onPick(i, slot));
+
+        slot.appendChild(behind);
+        slot.appendChild(panel);
+        stageEl.appendChild(slot);
       }
-      updateHUD();
     }
 
-    function handleDoorClick(index, doorEl) {
-      const stage = STAGES[stageIndex];
-      if (index === stage.correct) {
-        score += 50;
-        if (score > best) {
-          best = score;
-          localStorage.setItem("doors_best_score", String(best));
-        }
-        playTone(523.25, 0.14, "triangle");
-        setTimeout(() => playTone(783.99, 0.2, "triangle"), 110);
-        setStatus(`انفتح الباب ${index + 1}! ننتقل إلى المرحلة التالية...`, "ok");
-        stageIndex += 1;
+    function onPick(index, slot) {
+      const lvl = LEVELS[stage];
+      if (index === lvl.answer) {
+        slot.classList.add("open");
+        streak += 1;
+        score += 25 + streak * 5;
+        saveProgress();
         updateHUD();
-        setTimeout(renderStage, 650);
+        tone(523.25, 0.14, "triangle");
+        setTimeout(() => tone(783.99, 0.24, "triangle"), 120);
+        setStatus(`أحسنت! انفتح الباب ${index + 1} بنجاح.`, "ok");
+        stage += 1;
+        setTimeout(render, 850);
       } else {
-        score = Math.max(0, score - 15);
-        playTone(150, 0.28, "sawtooth");
-        doorEl.style.borderColor = "var(--danger)";
-        setStatus(`الباب ${index + 1} مغلق بإحكام (-15 نقطة).`, "err");
+        streak = 0;
+        score = Math.max(0, score - 10);
+        saveProgress();
         updateHUD();
+        slot.classList.remove("wrong");
+        void slot.offsetWidth;
+        slot.classList.add("wrong");
+        tone(160, 0.26, "sawtooth");
+        setStatus(`الباب ${index + 1} مغلق! حاول مجدداً.`, "err");
       }
     }
 
-    document.getElementById("soundBtn").addEventListener("click", () => {
-      if (stageIndex >= STAGES.length) return;
-      score = Math.max(0, score - 15);
-      const target = doorsGrid.children[STAGES[stageIndex].correct];
-      if (target) {
-        target.classList.remove("pulse");
-        void target.offsetWidth;
-        target.classList.add("pulse");
-      }
-      playTone(440, 0.22, "sine");
-      setStatus("سمعت نبضة خافتة قرب أحد الأبواب...", "info");
+    document.getElementById("btnHint").addEventListener("click", () => {
+      if (stage >= LEVELS.length) return;
+      score = Math.max(0, score - 10);
+      saveProgress();
       updateHUD();
+      const lvl = LEVELS[stage];
+      const slots = stageEl.querySelectorAll(".door-slot");
+      if (slots[lvl.answer]) slots[lvl.answer].classList.add("hinted");
+      tone(660, 0.15, "sine");
+      setStatus(`تلميح ذكي: ${lvl.hint}`, "info");
     });
 
-    document.getElementById("hintBtn").addEventListener("click", () => {
-      if (stageIndex >= STAGES.length) return;
-      score = Math.max(0, score - 25);
-      setStatus(`تلميح: ${STAGES[stageIndex].hint}`, "info");
-      updateHUD();
+    document.getElementById("btnSound").addEventListener("click", () => {
+      tone(440, 0.14, "sine");
+      setTimeout(() => tone(660, 0.18, "triangle"), 130);
+      setStatus("تم تشغيل اختبار المؤثرات الصوتية.", "info");
     });
 
-    document.getElementById("resetBtn").addEventListener("click", () => {
-      stageIndex = 0;
+    document.getElementById("btnMute").addEventListener("click", (e) => {
+      muted = !muted;
+      e.currentTarget.textContent = muted ? "🔊 تشغيل الصوت" : "🔇 كتم الصوت";
+      setStatus(muted ? "تم كتم الصوت." : "تم تفعيل الصوت.", "info");
+    });
+
+    document.getElementById("btnRestart").addEventListener("click", () => {
+      stage = 0;
       score = 0;
-      renderStage();
-      setStatus("تمت إعادة ضبط اللعبة.", "info");
+      streak = 0;
+      render();
+      setStatus("بدأت جولة جديدة من لعبة Doors.", "info");
     });
 
-    renderStage();
+    render();
   </script>
 </body>
 </html>
