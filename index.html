@@ -3,26 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0f1420" />
+  <meta name="theme-color" content="#0d1018" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet" />
-  <title>Doors — لعبة الأبواب</title>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Scheherazade+New:wght@400;700&family=Cinzel:wght@600;700&display=swap" rel="stylesheet" />
+  <title>﴿ أَبْـوَابُ الـزَّمَـنِ • 𝔇𝔬𝔬𝔯𝔰 𝔬𝔣 𝔄𝔤𝔢𝔰 ﴾</title>
   <style>
     :root {
-      --bg-deep: #06080d;
-      --bg-hall: #0f1420;
-      --panel: rgba(16, 22, 34, 0.92);
-      --border: rgba(255, 255, 255, 0.1);
-      --text: #f0f4fc;
-      --muted: #8f9bb3;
+      --bg-deep: #05070c;
+      --bg-hall: #0e1320;
+      --panel: rgba(15, 20, 32, 0.94);
+      --border: rgba(229, 178, 98, 0.18);
+      --text: #f3f6fc;
+      --muted: #98a5bd;
       --gold: #e5b262;
-      --gold-dim: rgba(229, 178, 98, 0.25);
-      --cyan: #57c7ff;
+      --gold-bright: #ffe09e;
+      --cyan: #67d0ff;
       --ok: #2ecc71;
-      --err: #ff5a5f;
+      --err: #ff5c62;
       --font-manuscript: "Amiri", "Scheherazade New", Georgia, serif;
+      --font-latin: "Cinzel", Georgia, serif;
     }
 
     * { box-sizing: border-box; user-select: none; }
@@ -30,12 +31,12 @@
     body {
       margin: 0;
       min-height: 100vh;
-      font-family: "Cairo", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      font-family: var(--font-manuscript);
       color: var(--text);
       background:
-        radial-gradient(ellipse at 50% 0%, rgba(229, 178, 98, 0.14), transparent 55%),
-        radial-gradient(circle at 15% 85%, rgba(87, 199, 255, 0.08), transparent 40%),
-        linear-gradient(180deg, var(--bg-hall), var(--bg-deep) 78%);
+        radial-gradient(ellipse at 50% 0%, rgba(229, 178, 98, 0.16), transparent 55%),
+        radial-gradient(circle at 12% 88%, rgba(103, 208, 255, 0.08), transparent 42%),
+        linear-gradient(180deg, var(--bg-hall), var(--bg-deep) 82%);
       display: flex;
       justify-content: center;
       align-items: center;
@@ -43,41 +44,40 @@
       overflow-x: hidden;
     }
 
-    .game-shell {
-      width: 100%;
-      max-width: 980px;
-      background: var(--panel);
-      backdrop-filter: blur(16px);
-      border: 1px solid var(--border);
-      border-radius: 26px;
-      padding: 24px;
-      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.72);
-      position: relative;
-    }
-
     .difficulty-ribbon {
       position: fixed;
-      top: 16px;
-      inset-inline-end: 16px;
+      top: 14px;
+      inset-inline-end: 14px;
       z-index: 60;
-      background: linear-gradient(135deg, rgba(35, 25, 14, 0.96), rgba(15, 19, 30, 0.96));
-      border: 1px solid rgba(229, 178, 98, 0.55);
-      border-radius: 10px 4px 10px 4px;
+      background: linear-gradient(135deg, rgba(46, 31, 14, 0.97), rgba(13, 17, 28, 0.97));
+      border: 1px solid rgba(229, 178, 98, 0.65);
+      border-radius: 12px 4px 12px 4px;
       padding: 7px 14px;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(229, 178, 98, 0.2);
-      font-family: var(--font-manuscript);
-      font-size: 0.98rem;
-      color: #f6d59b;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(255, 224, 158, 0.2);
+      font-size: 1rem;
+      color: var(--gold-bright);
       display: flex;
       align-items: center;
       gap: 8px;
     }
     .difficulty-ribbon .lvl-dot {
-      width: 8px;
-      height: 8px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
       background: var(--gold);
-      box-shadow: 0 0 10px var(--gold);
+      box-shadow: 0 0 12px var(--gold);
+    }
+
+    .game-shell {
+      width: 100%;
+      max-width: 1060px;
+      background: var(--panel);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 24px;
+      box-shadow: 0 36px 100px rgba(0, 0, 0, 0.78);
+      position: relative;
     }
 
     .header {
@@ -85,62 +85,97 @@
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
       padding-bottom: 16px;
-      padding-top: 14px;
-      border-bottom: 1px solid var(--border);
+      padding-top: 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
     }
 
-    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 14px; }
     .brand-icon {
-      width: 46px;
-      height: 46px;
-      border-radius: 14px;
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
       display: grid;
       place-items: center;
-      font-size: 1.5rem;
-      background: linear-gradient(135deg, rgba(229, 178, 98, 0.2), rgba(255, 255, 255, 0.04));
-      border: 1px solid var(--gold-dim);
+      font-size: 1.65rem;
+      background: linear-gradient(145deg, rgba(229, 178, 98, 0.24), rgba(255, 255, 255, 0.03));
+      border: 1px solid rgba(229, 178, 98, 0.45);
+      box-shadow: inset 0 0 14px rgba(229, 178, 98, 0.18);
     }
 
-    .brand h1 { margin: 0; font-size: 1.4rem; letter-spacing: 0.4px; }
-    .brand p { margin: 2px 0 0; font-size: 0.82rem; color: var(--muted); }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      color: var(--gold-bright);
+      letter-spacing: 0.3px;
+    }
+    .brand .latin-sub {
+      font-family: var(--font-latin);
+      font-size: 0.78rem;
+      color: var(--gold);
+      letter-spacing: 1.6px;
+      display: block;
+      margin-top: 2px;
+    }
+    .brand p { margin: 2px 0 0; font-size: 0.92rem; color: var(--muted); }
 
     .hud { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .pill {
       background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.1);
       padding: 6px 12px;
       border-radius: 999px;
-      font-size: 0.88rem;
+      font-size: 0.94rem;
       display: flex;
       align-items: center;
       gap: 6px;
     }
     .hearts { color: #ff6b72; letter-spacing: 2px; font-size: 1rem; }
 
+    .era-strip {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 14px 0 8px;
+    }
+    .era-chip {
+      font-size: 0.88rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--muted);
+    }
+    .era-chip.active {
+      color: #151008;
+      background: linear-gradient(135deg, #c99242, #f1c87a);
+      border-color: transparent;
+      font-weight: 700;
+    }
+
     .progress-track {
       width: 100%;
-      height: 5px;
+      height: 6px;
       background: rgba(255, 255, 255, 0.07);
       border-radius: 999px;
-      margin: 16px 0;
+      margin: 10px 0 16px;
       overflow: hidden;
     }
     .progress-fill {
       height: 100%;
       width: 8%;
-      background: linear-gradient(90deg, var(--gold), #ffd68a);
+      background: linear-gradient(90deg, var(--gold), var(--gold-bright));
       border-radius: 999px;
       transition: width 0.5s ease;
     }
 
     .riddle-panel {
-      background: linear-gradient(180deg, rgba(0, 0, 0, 0.34), rgba(0, 0, 0, 0.2));
-      border: 1px solid rgba(229, 178, 98, 0.22);
-      border-radius: 18px;
-      padding: 18px 20px;
-      margin-bottom: 18px;
+      background: linear-gradient(180deg, rgba(6, 9, 16, 0.72), rgba(16, 22, 36, 0.55));
+      border: 1px solid rgba(229, 178, 98, 0.28);
+      border-radius: 20px;
+      padding: 18px 22px;
+      margin-bottom: 16px;
     }
     .riddle-meta {
       display: flex;
@@ -151,14 +186,14 @@
       flex-wrap: wrap;
     }
     .category-tag {
-      font-size: 0.8rem;
-      color: var(--gold);
-      background: rgba(229, 178, 98, 0.14);
-      padding: 3px 10px;
+      font-size: 0.9rem;
+      color: var(--gold-bright);
+      background: rgba(229, 178, 98, 0.15);
+      padding: 3px 12px;
       border-radius: 999px;
-      border: 1px solid rgba(229, 178, 98, 0.3);
+      border: 1px solid rgba(229, 178, 98, 0.35);
     }
-    .riddle-text { margin: 0; font-size: 1.08rem; line-height: 1.75; color: var(--text); }
+    .riddle-text { margin: 0; font-size: 1.24rem; line-height: 1.75; color: var(--text); }
 
     .pattern-strip {
       display: flex;
@@ -167,26 +202,27 @@
       gap: 12px;
       flex-wrap: wrap;
       margin-top: 14px;
-      padding: 10px 14px;
+      padding: 10px 16px;
       border-radius: 12px;
       background: rgba(255, 255, 255, 0.04);
-      border: 1px dashed rgba(255, 255, 255, 0.14);
-      font-size: 1.35rem;
-      letter-spacing: 2px;
+      border: 1px dashed rgba(229, 178, 98, 0.28);
+      font-size: 1.38rem;
+      letter-spacing: 1.5px;
     }
 
-    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
     button.btn {
+      font-family: var(--font-manuscript);
       background: rgba(255, 255, 255, 0.07);
       color: var(--text);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 12px;
-      padding: 9px 14px;
-      font-size: 0.9rem;
+      padding: 8px 15px;
+      font-size: 1rem;
       cursor: pointer;
       transition: 0.2s ease;
     }
-    button.btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.14); transform: translateY(-1px); }
+    button.btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.15); transform: translateY(-1px); }
     button.btn:disabled { opacity: 0.45; cursor: not-allowed; }
     button.btn-primary {
       background: linear-gradient(135deg, #c99242, #e5b262);
@@ -194,44 +230,44 @@
       font-weight: 700;
       border: none;
     }
-    button.btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
     button.btn-install {
-      background: rgba(87, 199, 255, 0.14);
-      border-color: rgba(87, 199, 255, 0.4);
+      background: rgba(103, 208, 255, 0.14);
+      border-color: rgba(103, 208, 255, 0.42);
       color: var(--cyan);
     }
 
+    /* Corridor & Architectural SVG Doors */
     .corridor {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 22px;
-      perspective: 1400px;
-      padding: 20px 14px 28px;
-      border-radius: 20px;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 20px;
+      perspective: 1500px;
+      padding: 22px 14px 28px;
+      border-radius: 22px;
       background:
-        radial-gradient(ellipse at 50% 100%, rgba(229, 178, 98, 0.08), transparent 60%),
-        linear-gradient(180deg, rgba(4, 6, 10, 0.72), rgba(10, 14, 22, 0.92));
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      box-shadow: inset 0 24px 60px rgba(0, 0, 0, 0.75);
-      margin-bottom: 18px;
+        radial-gradient(ellipse at 50% 100%, rgba(229, 178, 98, 0.1), transparent 62%),
+        linear-gradient(180deg, rgba(4, 6, 11, 0.8), rgba(11, 15, 25, 0.95));
+      border: 1px solid rgba(229, 178, 98, 0.16);
+      box-shadow: inset 0 28px 70px rgba(0, 0, 0, 0.82);
+      margin-bottom: 16px;
     }
 
     .door-frame {
       position: relative;
-      height: 278px;
-      border-radius: 18px 18px 6px 6px;
+      height: 326px;
+      border-radius: 24px 24px 8px 8px;
       padding: 8px 8px 0;
-      background: linear-gradient(180deg, #1b2232, #0d111a);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      box-shadow: 0 18px 34px rgba(0, 0, 0, 0.65);
+      background: linear-gradient(180deg, #242b3d, #0c1018);
+      border: 1px solid rgba(229, 178, 98, 0.25);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.72);
       overflow: hidden;
     }
 
     .door-void {
       position: absolute;
       inset: 8px 8px 0;
-      border-radius: 12px 12px 0 0;
-      background: radial-gradient(circle at center, rgba(46, 204, 113, 0.25), #070b10 75%);
+      border-radius: 18px 18px 0 0;
+      background: radial-gradient(circle at center, rgba(46, 204, 113, 0.28), #05090e 78%);
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -239,6 +275,7 @@
       text-align: center;
       padding: 12px;
       font-weight: 700;
+      font-size: 1.15rem;
       color: var(--ok);
       z-index: 1;
     }
@@ -249,121 +286,104 @@
       width: 100%;
       height: 100%;
       border: none;
-      border-radius: 12px 12px 0 0;
-      padding: 14px 10px 18px;
+      border-radius: 18px 18px 0 0;
+      padding: 0;
       cursor: pointer;
-      color: var(--text);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
+      background: transparent;
       transform-origin: left center;
-      transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
-      background:
-        repeating-linear-gradient(90deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 2px, transparent 2px, transparent 9px),
-        linear-gradient(160deg, #3c2a20, #231812 58%, #150e0a);
-      box-shadow:
-        inset 0 0 0 2px rgba(229, 178, 98, 0.16),
-        inset 0 0 26px rgba(0, 0, 0, 0.72);
+      transition: transform 0.85s cubic-bezier(0.2, 0.9, 0.3, 1), filter 0.25s ease;
     }
-
-    .door-leaf:hover { filter: brightness(1.1); }
-    .door-frame.open .door-leaf { transform: rotateY(-108deg); pointer-events: none; }
+    .door-leaf:hover { filter: brightness(1.12); }
+    .door-frame.open .door-leaf { transform: rotateY(-112deg); pointer-events: none; }
     .door-frame.wrong .door-leaf {
-      animation: shake 0.42s ease;
-      box-shadow: inset 0 0 0 2px var(--err), 0 0 20px rgba(255, 90, 95, 0.45);
+      animation: shake 0.44s ease;
+      filter: drop-shadow(0 0 14px rgba(255, 92, 98, 0.75));
     }
 
     @keyframes shake {
       0%, 100% { transform: translateX(0); }
-      22% { transform: translateX(-7px); }
-      48% { transform: translateX(7px); }
+      22% { transform: translateX(-8px); }
+      48% { transform: translateX(8px); }
       74% { transform: translateX(-4px); }
     }
 
-    .light-leak {
+    .door-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 18px 18px 0 0;
+    }
+
+    .door-overlay-content {
       position: absolute;
-      bottom: 0;
-      left: 16%;
-      right: 16%;
-      height: 3px;
-      border-radius: 99px;
-      background: rgba(255, 214, 138, 0.75);
-      box-shadow: 0 0 12px 2px rgba(255, 214, 138, 0.55);
-      opacity: 0;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 58px 12px 26px;
       pointer-events: none;
     }
-    .door-frame.has-leak .light-leak { opacity: 1; }
 
-    .door-num {
-      font-size: 0.78rem;
-      color: var(--gold);
-      background: rgba(0, 0, 0, 0.45);
-      padding: 3px 10px;
+    .door-badge {
+      font-size: 0.85rem;
+      color: var(--gold-bright);
+      background: rgba(8, 10, 16, 0.76);
+      border: 1px solid rgba(229, 178, 98, 0.4);
+      padding: 2px 12px;
       border-radius: 999px;
-      border: 1px solid rgba(229, 178, 98, 0.25);
     }
 
-    .rivets-row { display: flex; gap: 7px; justify-content: center; min-height: 10px; }
-    .rivet {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #d8c3a5, #5e4b3c);
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
-    }
-
-    .plaque {
+    .door-center-box {
       width: 92%;
-      min-height: 52px;
-      padding: 7px 8px;
-      border-radius: 8px;
-      background: rgba(0, 0, 0, 0.42);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      font-size: 0.78rem;
-      line-height: 1.45;
-      color: #e4e9f2;
+      min-height: 76px;
+      border-radius: 10px;
+      background: rgba(7, 10, 16, 0.74);
+      border: 1px solid rgba(229, 178, 98, 0.28);
+      padding: 8px;
       display: flex;
       align-items: center;
       justify-content: center;
       text-align: center;
+      font-size: 0.96rem;
+      line-height: 1.4;
+      color: #f6eedc;
+    }
+    .door-center-box.symbol {
+      font-size: 1.85rem;
+      font-weight: 700;
+      color: var(--gold-bright);
     }
 
-    .door-symbol { font-size: 1.85rem; line-height: 1; opacity: 0.92; }
-
-    .handle-row { width: 100%; display: flex; justify-content: flex-end; padding: 0 14px; }
-    .handle-row.left { justify-content: flex-start; }
-
-    .knob {
-      width: 15px;
-      height: 15px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #ffe6b3, #9e6b29);
-      box-shadow: 0 0 8px rgba(229, 178, 98, 0.45);
-    }
-    .knob.dim {
-      background: radial-gradient(circle at 35% 35%, #8a7f70, #3a332b);
-      box-shadow: none;
+    .door-meta-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+      font-size: 0.78rem;
+      color: #d9c59e;
+      background: rgba(0, 0, 0, 0.55);
+      padding: 2px 8px;
+      border-radius: 8px;
     }
 
     .status-bar {
-      min-height: 46px;
+      min-height: 48px;
       padding: 12px 16px;
       border-radius: 14px;
-      background: rgba(0, 0, 0, 0.3);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      font-size: 0.95rem;
-      line-height: 1.6;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 1.05rem;
       text-align: center;
     }
-    .status-bar.ok { border-color: rgba(46, 204, 113, 0.4); color: var(--ok); }
-    .status-bar.err { border-color: rgba(255, 90, 95, 0.4); color: #ff8c90; }
-    .status-bar.info { border-color: rgba(87, 199, 255, 0.35); color: var(--cyan); }
+    .status-bar.ok { border-color: rgba(46, 204, 113, 0.45); color: var(--ok); }
+    .status-bar.err { border-color: rgba(255, 92, 98, 0.45); color: #ff8f93; }
+    .status-bar.info { border-color: rgba(103, 208, 255, 0.4); color: var(--cyan); }
 
     .overlay {
       position: fixed;
       inset: 0;
-      background: rgba(5, 7, 12, 0.93);
+      background: rgba(5, 7, 12, 0.94);
       backdrop-filter: blur(12px);
       display: flex;
       justify-content: center;
@@ -378,33 +398,40 @@
 
     .modal {
       width: 100%;
-      max-width: 520px;
-      background: #121826;
-      border: 1px solid rgba(229, 178, 98, 0.35);
-      border-radius: 22px;
+      max-width: 540px;
+      background: #111726;
+      border: 1px solid rgba(229, 178, 98, 0.42);
+      border-radius: 24px;
       padding: 30px 24px;
       text-align: center;
-      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.8);
+      box-shadow: 0 32px 75px rgba(0, 0, 0, 0.85);
     }
-    .modal h2 { margin: 0 0 10px; font-size: 1.65rem; color: var(--gold); }
-    .modal p { margin: 0 0 18px; color: var(--muted); line-height: 1.75; }
+    .modal h2 { margin: 0 0 6px; font-size: 1.7rem; color: var(--gold-bright); }
+    .modal .latin-title {
+      font-family: var(--font-latin);
+      color: var(--gold);
+      font-size: 0.92rem;
+      letter-spacing: 2px;
+      margin-bottom: 12px;
+    }
+    .modal p { margin: 0 0 18px; color: var(--muted); line-height: 1.75; font-size: 1.06rem; }
 
     .manuscript-quote {
       font-family: var(--font-manuscript);
-      font-size: 1.48rem;
+      font-size: 1.52rem;
       line-height: 1.85;
-      color: #f6dca6;
+      color: #f9dfa8;
       padding: 14px 18px;
-      margin: 12px 0 20px;
-      border-top: 1px solid rgba(229, 178, 98, 0.35);
-      border-bottom: 1px solid rgba(229, 178, 98, 0.35);
-      background: radial-gradient(circle at center, rgba(229, 178, 98, 0.1), transparent 75%);
+      margin: 12px 0 18px;
+      border-top: 1px solid rgba(229, 178, 98, 0.4);
+      border-bottom: 1px solid rgba(229, 178, 98, 0.4);
+      background: radial-gradient(circle at center, rgba(229, 178, 98, 0.12), transparent 75%);
       font-style: italic;
     }
     .intro-meter {
       width: 100%;
       height: 3px;
-      background: rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.12);
       border-radius: 99px;
       overflow: hidden;
       margin-bottom: 16px;
@@ -414,7 +441,7 @@
       height: 100%;
       width: 0%;
       background: var(--gold);
-      transition: width 2.8s linear;
+      transition: width 3s linear;
     }
     .modal-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
   </style>
@@ -428,15 +455,16 @@
 
   <div class="overlay" id="startOverlay">
     <div class="modal">
-      <div style="font-size: 3rem; margin-bottom: 8px;">🚪</div>
-      <h2>Doors — الأبواب</h2>
+      <div style="font-size: 3rem; margin-bottom: 6px;">🏛️</div>
+      <h2>﴿ أَبْـوَابُ الـزَّمَـنِ ﴾</h2>
+      <div class="latin-title">𝔇𝔬𝔬𝔯𝔰 𝔬𝔣 𝔄𝔤𝔢𝔰</div>
       <blockquote class="manuscript-quote">
         «مئات الأسرار، عشرات الأبواب، وعقل واحد لفتحها جميعاً»
       </blockquote>
       <div class="intro-meter"><i id="introBar"></i></div>
-      <p id="introStatus" style="font-size:0.92rem;">تُستدعى المخطوطة... ألغاز لا نهائية في المنطق والملاحظة البصرية.</p>
+      <p id="introStatus">6 عصور تاريخية × 12 ليفل (72 سؤالاً فريداً لا يتكرر، ثم توليد لا نهائي).</p>
       <div class="modal-actions">
-        <button class="btn btn-primary" id="startBtn" disabled style="padding: 12px 28px; font-size: 1.05rem;">ابدأ الرحلة</button>
+        <button class="btn btn-primary" id="startBtn" disabled style="padding: 11px 28px; font-size: 1.1rem;">ابدأ الرحلة</button>
         <button class="btn btn-install" id="modalInstallBtn">📲 تثبيت اللعبة</button>
       </div>
     </div>
@@ -444,7 +472,7 @@
 
   <div class="overlay hidden" id="endOverlay">
     <div class="modal">
-      <div id="endIcon" style="font-size: 3rem; margin-bottom: 10px;">💔</div>
+      <div id="endIcon" style="font-size: 3rem; margin-bottom: 8px;">💔</div>
       <h2 id="endTitle">نفدت المحاولات</h2>
       <p id="endDesc"></p>
       <div class="modal-actions" id="endActions"></div>
@@ -456,18 +484,22 @@
       <div class="brand">
         <div class="brand-icon">🚪</div>
         <div>
-          <h1>Doors — الأبواب</h1>
-          <p>منطق • ملاحظة دقيقة • أنماط لا نهائية</p>
+          <h1>﴿ أَبْـوَابُ الـزَّمَـنِ ﴾</h1>
+          <span class="latin-sub">𝔇𝔬𝔬𝔯𝔰 𝔬𝔣 𝔄𝔤𝔢𝔰 • 6 ERAS × 12 LEVELS</span>
+          <p id="eraSubtitle">العصر الأول: بوابة بابل</p>
         </div>
       </div>
       <div class="hud">
-        <div class="pill">المرحلة: <strong id="hudStage">1</strong></div>
+        <div class="pill">المرحلة: <strong id="hudEra">1/6</strong></div>
+        <div class="pill">الليفل: <strong id="hudLevel">1/12</strong></div>
         <div class="pill">النقاط: <strong id="hudScore">0</strong></div>
         <div class="pill">الأفضل: <strong id="hudBest">0</strong></div>
         <div class="pill">الرصيد: <strong id="hudBalance">0</strong></div>
-        <div class="pill">المحاولات: <span class="hearts" id="hudHearts">❤️❤️❤️</span></div>
+        <div class="pill">القلوب: <span class="hearts" id="hudHearts">❤️❤️❤️</span></div>
       </div>
     </header>
+
+    <div class="era-strip" id="eraStrip"></div>
 
     <div class="progress-track">
       <div class="progress-fill" id="progressFill"></div>
@@ -475,8 +507,8 @@
 
     <section class="riddle-panel">
       <div class="riddle-meta">
-        <span class="category-tag" id="stageCategory">ملاحظة بصرية</span>
-        <span style="font-size: 0.85rem; color: var(--muted);" id="stageTitle">المرحلة 1</span>
+        <span class="category-tag" id="stageCategory">بابل • ملاحظة معمارية</span>
+        <span style="color: var(--muted);" id="stageTitle">الليفل 1</span>
       </div>
       <p class="riddle-text" id="riddleText"></p>
       <div class="pattern-strip" id="patternStrip" style="display:none;"></div>
@@ -489,15 +521,23 @@
     </div>
 
     <main class="corridor" id="corridor"></main>
-    <div class="status-bar info" id="statusBar">تفحّص كل باب بدقة قبل أن تطرق أي مقبض.</div>
+    <div class="status-bar info" id="statusBar">تفحّص نقوش الأبواب ومقابضها بدقة قبل أن تفتح.</div>
   </div>
 
   <script>
-    const SEEN_KEY = "doors_seen_hashes_v2";
-    const MAX_SEEN_HISTORY = 600;
+    const ERAS = [
+      { id: 0, name: "بابل", title: "العصر الأول: بوابة بابل", theme: "babylon", c1: "#5a3b1e", c2: "#24160b", accent: "#e5b262" },
+      { id: 1, name: "العثماني", title: "العصر الثاني: البوابة العثمانية", theme: "ottoman", c1: "#17463e", c2: "#0a1f1c", accent: "#6de0c6" },
+      { id: 2, name: "اليونان", title: "العصر الثالث: معبد اليونان", theme: "greek", c1: "#3d4f6b", c2: "#161f2e", accent: "#b8d4ff" },
+      { id: 3, name: "روما", title: "العصر الرابع: قوس روما", theme: "roman", c1: "#6b2d26", c2: "#26100d", accent: "#f0a875" },
+      { id: 4, name: "الأندلس", title: "العصر الخامس: حصن الأندلس", theme: "andalus", c1: "#233c63", c2: "#0e192b", accent: "#7ec8ff" },
+      { id: 5, name: "الكوني", title: "العصر السادس: العتبة الكونية", theme: "cosmic", c1: "#3a255e", c2: "#130b24", accent: "#e8b4ff" }
+    ];
+
+    const SEEN_KEY = "doors_ages_seen_v1";
     const BONUS_USED_KEY = "doors_bonus20_used_v1";
 
-    let stageNum = 1;
+    let globalIndex = 0; // 0..71 curated, 72+ procedural
     let difficulty = 1;
     let score = 0;
     let lives = 3;
@@ -512,32 +552,155 @@
     let audioCtx = null;
     let deferredPrompt = null;
 
-    const corridor = document.getElementById("corridor");
-    const statusBar = document.getElementById("statusBar");
-    const patternStrip = document.getElementById("patternStrip");
+    // 72 curated non-repeating puzzles (6 eras x 12 levels)
+    const CURATED_72 = buildCurated72();
 
-    function cryptoRandInt(max) {
-      if (max <= 0) return 0;
-      if (window.crypto && window.crypto.getRandomValues) {
-        const arr = new Uint32Array(1);
-        const limit = Math.floor(0xFFFFFFFF / max) * max;
-        let val = 0;
-        do {
-          window.crypto.getRandomValues(arr);
-          val = arr[0];
-        } while (val >= limit);
-        return val % max;
-      }
-      return Math.floor(Math.random() * max);
-    }
+    function buildCurated72() {
+      const list = [];
+      const uniqueNumSets = [
+        [13, 29, 41, 57], [18, 24, 35, 49], [11, 22, 33, 44], [19, 37, 53, 61],
+        [14, 27, 42, 63], [17, 28, 39, 56], [12, 25, 38, 51], [16, 31, 46, 64],
+        [21, 34, 47, 59], [15, 26, 45, 62], [23, 36, 48, 65], [10, 20, 30, 43],
+        [71, 83, 94, 105], [73, 88, 96, 108], [75, 84, 99, 112], [77, 86, 102, 115],
+        [79, 91, 104, 118], [81, 93, 106, 120], [82, 95, 109, 121], [85, 97, 111, 124],
+        [87, 98, 113, 126], [89, 101, 114, 128], [90, 103, 116, 130], [92, 107, 119, 132]
+      ];
 
-    function shuffleArray(items) {
-      const arr = items.slice();
-      for (let i = arr.length - 1; i > 0; i--) {
-        const j = cryptoRandInt(i + 1);
-        [arr[i], arr[j]] = [arr[j], arr[i]];
+      const seqs = [
+        { p: [3, 6, 12, 24, "؟"], ans: "48", hint: "الضرب في 2 في كل خطوة." },
+        { p: [5, 9, 17, 33, "؟"], ans: "65", hint: "الفرق يتضاعف: +4، +8، +16، +32." },
+        { p: [2, 5, 10, 17, "؟"], ans: "26", hint: "أضف الأعداد الفردية المتتالية: +3، +5، +7، +9." },
+        { p: [100, 91, 82, 73, "؟"], ans: "64", hint: "اطرح 9 في كل مرة." },
+        { p: [4, 7, 13, 25, "؟"], ans: "49", hint: "الفرق يتضاعف: +3، +6، +12، +24." },
+        { p: [1, 4, 9, 16, "؟"], ans: "25", hint: "مربعات الأعداد الطبيعية." },
+        { p: [6, 11, 21, 36, "؟"], ans: "56", hint: "الفروق: +5، +10، +15، +20." },
+        { p: [81, 77, 70, 60, "؟"], ans: "47", hint: "الفروق: -4، -7، -10، -13." },
+        { p: [7, 14, 28, 56, "؟"], ans: "112", hint: "تضاعف مستمر." },
+        { p: [12, 15, 21, 30, "؟"], ans: "42", hint: "الفرق يزيد 3 كل مرة." },
+        { p: [3, 8, 18, 38, "؟"], ans: "78", hint: "الفرق يتضاعف: +5، +10، +20، +40." },
+        { p: [64, 58, 50, 40, "؟"], ans: "28", hint: "اطرح 6، 8، 10، 12." }
+      ];
+
+      for (let era = 0; era < 6; era++) {
+        const eraName = ERAS[era].name;
+        for (let lvl = 0; lvl < 12; lvl++) {
+          const idx = era * 12 + lvl;
+          const kind = lvl % 6;
+
+          if (kind === 0) {
+            // Fake/reversed handle trick
+            const ans = (era + lvl) % 4;
+            const doors = [0, 1, 2, 3].map(i => ({
+              rivets: 3 + (era % 3),
+              handleMode: i === ans ? (lvl % 2 === 0 ? "reversed" : "fake") : "normal",
+              meta: i === ans ? "مقبض مريب" : "مقبض ثابت"
+            }));
+            list.push({
+              era,
+              type: `${eraName} • خدعة المقبض`,
+              title: `الليفل ${lvl + 1}`,
+              riddle: lvl % 2 === 0
+                ? "أحد الأبواب مقبضه معكوس الاتجاه عن بقية بوابات العصر."
+                : "أحد الأبواب يحمل مقبضاً مزيفاً بلا قاعدة معدنية واضحة.",
+              doors,
+              answer: ans,
+              hint: "دقق في شكل المقبض وقاعدته أسفل الباب."
+            });
+          } else if (kind === 1) {
+            // Light leak / dim knob observation
+            const ans = (lvl * 2 + era) % 4;
+            const leakMode = era % 2 === 0;
+            const doors = [0, 1, 2, 3].map(i => ({
+              rivets: 2 + ((era + lvl) % 4),
+              leak: leakMode && i === ans,
+              dimKnob: !leakMode && i === ans,
+              meta: leakMode ? "عتبة سفلية" : "لمعان المعدن"
+            }));
+            list.push({
+              era,
+              type: `${eraName} • ملاحظة دقيقة`,
+              title: `الليفل ${lvl + 1}`,
+              riddle: leakMode
+                ? "يتسلل خيط ضوء خافت من أسفل الباب الصحيح فقط."
+                : "المخرج مقبضه باهت منطفئ البريق مقارنة بالبقية.",
+              doors,
+              answer: ans,
+              hint: leakMode ? "انظر إلى الشق السفلي." : "قارن بريق المقابض."
+            });
+          } else if (kind === 2) {
+            // Unique non-repeating number logic
+            const set = uniqueNumSets[(era * 4 + lvl) % uniqueNumSets.length].slice();
+            const ans = (era + lvl) % 4;
+            const target = set[ans];
+            const isOdd = target % 2 !== 0;
+            list.push({
+              era,
+              type: `${eraName} • منطق الأرقام`,
+              title: `الليفل ${lvl + 1}`,
+              riddle: isOdd
+                ? `اختر الباب الذي يحمل العدد الفردي الوحيد بين هذه النقوش (${target} أم غيره؟).`
+                : "اختر الباب الذي يحمل العدد الزوجي الوحيد بين هذه النقوش.",
+              doors: set.map(n => ({ symbol: String(n), rivets: 2 })),
+              answer: isOdd ? set.findIndex(n => n % 2 !== 0) : set.findIndex(n => n % 2 === 0),
+              hint: "افحص فردية وزوجية الأرقام المنقوشة."
+            });
+          } else if (kind === 3) {
+            // Contradiction plaques
+            const ans = (lvl + era * 3) % 4;
+            const doors = [0, 1, 2, 3].map(i => ({
+              plaque: i === ans ? "المخرج هنا." : `المخرج ليس في الباب ${i + 1}.`,
+              rivets: 4
+            }));
+            const decoy = (ans + 1) % 4;
+            doors[decoy].plaque = `المخرج ليس في الباب ${ans + 1}.`;
+            list.push({
+              era,
+              type: `${eraName} • استبعاد وتناقض`,
+              title: `الليفل ${lvl + 1}`,
+              riddle: "لوحة واحدة فقط صادقة وتدل على المخرج المباشر. أي باب تفتح؟",
+              doors,
+              answer: ans,
+              hint: "ابحث عن العبارة الإيجابية المباشرة."
+            });
+          } else if (kind === 4) {
+            // Sequence pattern
+            const s = seqs[(era * 2 + lvl) % seqs.length];
+            const offset = era * 3 + lvl + 1;
+            const vals = [s.ans, String(Number(s.ans) + offset), String(Number(s.ans) - offset), String(Number(s.ans) + offset * 2)];
+            const ans = idx % 4;
+            const rotated = vals.slice(ans).concat(vals.slice(0, ans));
+            list.push({
+              era,
+              type: `${eraName} • نمط المخطوطة`,
+              title: `الليفل ${lvl + 1}`,
+              riddle: "أكمل التسلسل المنقوش باختيار الباب الصحيح:",
+              pattern: s.p,
+              doors: rotated.map(v => ({ symbol: v, rivets: 3 })),
+              answer: 0,
+              hint: s.hint
+            });
+          } else {
+            // Dual-condition gate
+            const ans = (era + lvl) % 4;
+            const doors = [0, 1, 2, 3].map(i => ({
+              rivets: i === ans ? 5 : 4,
+              dimKnob: i === ans,
+              leak: i === ans,
+              meta: `مسامير ${i === ans ? 5 : 4}`
+            }));
+            list.push({
+              era,
+              type: `${eraName} • الاختبار المزدوج`,
+              title: `الليفل ${lvl + 1}`,
+              riddle: "المخرج يجمع بين: مسامير فردية، مقبض باهت، وشق ضوئي سفلي.",
+              doors,
+              answer: ans,
+              hint: "تحقّق من الشروط الثلاثة معاً."
+            });
+          }
+        }
       }
-      return arr;
+      return list;
     }
 
     function hashString(str) {
@@ -549,29 +712,45 @@
       return (h >>> 0).toString(36);
     }
 
-    function isSeenStage(stage) {
-      const sig = [
-        stage.type,
-        stage.title,
-        stage.riddle,
-        stage.pattern ? stage.pattern.join(",") : "",
-        stage.answer,
-        stage.doors.map(d => `${d.rivets || 0}|${d.symbol || ""}|${d.plaque || ""}|${d.leak ? 1 : 0}|${d.leftHandle ? 1 : 0}|${d.dimKnob ? 1 : 0}`).join(";")
-      ].join("##");
-      const h = hashString(sig);
-      return { h, exists: seenHashes.has(h) };
-    }
-
-    function recordSeen(hash) {
-      seenHashes.add(hash);
-      if (seenHashes.size > MAX_SEEN_HISTORY) {
-        seenHashes = new Set(Array.from(seenHashes).slice(-Math.floor(MAX_SEEN_HISTORY * 0.75)));
+    function recordSeen(stage) {
+      const sig = `${stage.era}|${stage.type}|${stage.riddle}|${stage.doors.map(d => d.symbol || d.plaque || d.handleMode || d.rivets).join(",")}`;
+      seenHashes.add(hashString(sig));
+      if (seenHashes.size > 500) {
+        seenHashes = new Set(Array.from(seenHashes).slice(-350));
       }
-      try {
-        localStorage.setItem(SEEN_KEY, JSON.stringify(Array.from(seenHashes)));
-      } catch (_) {}
+      try { localStorage.setItem(SEEN_KEY, JSON.stringify(Array.from(seenHashes))); } catch (_) {}
     }
 
+    function generateEndlessStage(idx) {
+      const era = idx % 6;
+      const lvl = idx % 12;
+      const eraName = ERAS[era].name;
+      const base = 140 + idx * 17;
+      const nums = [base, base + 19, base + 43, base + 71];
+      const ans = idx % 4;
+      const stage = {
+        era,
+        type: `${eraName} • تحدٍ لا نهائي`,
+        title: `الليفل ${lvl + 1} (ممتد)`,
+        riddle: `اختر الباب الذي يحمل العدد الأكبر من بين هذه النقوش.`,
+        doors: nums.map(n => ({ symbol: String(n), rivets: 3 + (idx % 3) })),
+        answer: 3,
+        hint: "قارن القيمة العددية في كل باب."
+      };
+      recordSeen(stage);
+      return stage;
+    }
+
+    function getStageForIndex(idx) {
+      if (idx < CURATED_72.length) {
+        const st = CURATED_72[idx];
+        recordSeen(st);
+        return st;
+      }
+      return generateEndlessStage(idx);
+    }
+
+    // Classic Web Audio + Applause + Arena Bell
     function playNote(freq, dur, type = "triangle", delay = 0, vol = 0.07) {
       if (muted) return;
       try {
@@ -595,29 +774,23 @@
       if (muted) return;
       try {
         audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-        const sampleRate = audioCtx.sampleRate;
-        const length = Math.floor(sampleRate * duration);
-        const buffer = audioCtx.createBuffer(1, length, sampleRate);
-        const data = buffer.getChannelData(0);
-
-        for (let i = 0; i < length; i++) {
-          const t = i / sampleRate;
-          const clapPulse = Math.pow(Math.max(0, Math.sin(t * 58) * Math.sin(t * 23)), 2.2);
+        const sr = audioCtx.sampleRate;
+        const len = Math.floor(sr * duration);
+        const buf = audioCtx.createBuffer(1, len, sr);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          const t = i / sr;
+          const pulse = Math.pow(Math.max(0, Math.sin(t * 60) * Math.sin(t * 25)), 2.2);
           const env = Math.sin(Math.min(1, t / duration) * Math.PI);
-          data[i] = (Math.random() * 2 - 1) * (0.28 + 0.72 * clapPulse) * env;
+          ch[i] = (Math.random() * 2 - 1) * (0.3 + 0.7 * pulse) * env;
         }
-
         const src = audioCtx.createBufferSource();
-        src.buffer = buffer;
-
+        src.buffer = buf;
         const filter = audioCtx.createBiquadFilter();
         filter.type = "bandpass";
-        filter.frequency.value = 1850;
-        filter.Q.value = 0.85;
-
+        filter.frequency.value = 1900;
         const gain = audioCtx.createGain();
         gain.gain.value = 0.22;
-
         src.connect(filter);
         filter.connect(gain);
         gain.connect(audioCtx.destination);
@@ -626,258 +799,166 @@
     }
 
     function sfxIntro() {
-      playNote(220.0, 0.45, "sine", 0, 0.05);
+      playNote(220, 0.45, "sine", 0, 0.05);
       playNote(277.18, 0.45, "triangle", 0.22, 0.05);
       playNote(329.63, 0.55, "sine", 0.44, 0.05);
-      playNote(440.0, 0.85, "triangle", 0.72, 0.06);
+      playNote(440, 0.85, "triangle", 0.72, 0.06);
     }
     function sfxStart() {
-      playNote(392.0, 0.16, "triangle", 0, 0.08);
-      playNote(523.25, 0.20, "triangle", 0.13, 0.08);
+      playNote(392, 0.16, "triangle", 0, 0.08);
+      playNote(523.25, 0.2, "triangle", 0.13, 0.08);
       playNote(659.25, 0.32, "sine", 0.26, 0.08);
     }
-    function sfxStep() {
-      playNote(230, 0.07, "sine", 0, 0.045);
-    }
+    function sfxStep() { playNote(230, 0.07, "sine", 0, 0.045); }
     function sfxWinDoor() {
       playApplause(0.05, 1.0);
       playNote(523.25, 0.18, "triangle", 0.04, 0.08);
       playNote(659.25, 0.22, "triangle", 0.14, 0.08);
       playNote(783.99, 0.34, "triangle", 0.24, 0.09);
       playNote(1760, 0.45, "sine", 0.26, 0.08);
-      playNote(2637, 0.38, "sine", 0.27, 0.04);
       playNote(1760, 0.55, "sine", 0.54, 0.085);
-      playNote(2637, 0.45, "sine", 0.55, 0.045);
     }
     function sfxLoseDoor() {
-      playNote(246.94, 0.20, "sawtooth", 0, 0.055);
+      playNote(246.94, 0.2, "sawtooth", 0, 0.055);
       playNote(207.65, 0.22, "sawtooth", 0.18, 0.055);
       playNote(164.81, 0.38, "sawtooth", 0.36, 0.06);
     }
 
-    function generateNextStage(lvlDiff, num) {
-      const symbolsPool = ["⬡", "◆", "◈", "⬢", "✧", "❖", "✦", "✵", "✪", "❂"];
-      const doorCount = Math.min(6, 4 + Math.floor((lvlDiff - 1) / 3));
-
-      for (let attempt = 0; attempt < 120; attempt++) {
-        const mode = cryptoRandInt(3);
-        let stage = null;
-
-        if (mode === 0) {
-          const sub = cryptoRandInt(4);
-          const answer = cryptoRandInt(doorCount);
-          const sym = symbolsPool[cryptoRandInt(symbolsPool.length)];
-          const baseRivets = 2 + cryptoRandInt(4);
-
-          if (sub === 0) {
-            const parityFlip = cryptoRandInt(2) === 0;
-            const oddRivets = baseRivets % 2 === 0 ? baseRivets + 1 : baseRivets + 2;
-            const evenRivets = baseRivets % 2 === 0 ? baseRivets : baseRivets + 1;
-            const targetRivets = parityFlip ? oddRivets : evenRivets;
-            const otherRivets = parityFlip ? evenRivets : oddRivets;
-
-            stage = {
-              type: "ملاحظة بصرية",
-              title: "المسامير المتباينة",
-              riddle: `تفحّص إطارات الأبواب: باب واحد يختلف في فردية/زوجية المسامير (${targetRivets}) عن البقية (${otherRivets}).`,
-              doors: Array.from({ length: doorCount }, (_, i) => ({
-                rivets: i === answer ? targetRivets : otherRivets,
-                symbol: sym
-              })),
-              answer,
-              hint: `قارن عدد المسامير أعلى كل باب مع ${targetRivets}.`
-            };
-          } else if (sub === 1) {
-            stage = {
-              type: "ملاحظة بصرية",
-              title: "خيط العتمة",
-              riddle: "في هذا الممر، يتسلل ضوء خافت من أسفل باب واحد فقط.",
-              doors: Array.from({ length: doorCount }, (_, i) => ({
-                rivets: baseRivets,
-                symbol: sym,
-                leak: i === answer
-              })),
-              answer,
-              hint: "انظر إلى الحافة السفلية لكل باب."
-            };
-          } else if (sub === 2) {
-            stage = {
-              type: "ملاحظة بصرية",
-              title: "انقلاب المقبض",
-              riddle: "باب واحد رُكّب مقبضه على الجهة المعاكسة لبقية الأبواب.",
-              doors: Array.from({ length: doorCount }, (_, i) => ({
-                rivets: baseRivets,
-                symbol: sym,
-                leftHandle: i === answer
-              })),
-              answer,
-              hint: "راقب موضع المقبض في أسفل كل باب."
-            };
-          } else {
-            stage = {
-              type: "ملاحظة بصرية",
-              title: "بريق منطفئ",
-              riddle: "المخرج مقبضه باهت فاقد للبريق مقارنة ببقية الأبواب.",
-              doors: Array.from({ length: doorCount }, (_, i) => ({
-                rivets: baseRivets,
-                symbol: sym,
-                dimKnob: i === answer
-              })),
-              answer,
-              hint: "قارن لمعان المقابض."
-            };
-          }
-        } else if (mode === 1) {
-          const sub = cryptoRandInt(2);
-          if (sub === 0) {
-            const answer = cryptoRandInt(doorCount);
-            const rawDoors = Array.from({ length: doorCount }, (_, i) => ({
-              plaque: i === answer ? "المخرج هنا." : `المخرج ليس في الباب ${i + 1}.`,
-              isAnswer: i === answer
-            }));
-            const decoyIdx = (answer + 1 + cryptoRandInt(doorCount - 1)) % doorCount;
-            rawDoors[decoyIdx].plaque = `المخرج ليس في الباب ${answer + 1}.`;
-            const shuffled = shuffleArray(rawDoors);
-            stage = {
-              type: "منطق واستبعاد",
-              title: "نقش التناقض",
-              riddle: "باب واحد يحمل عبارة «المخرج هنا.»، والباقي ينفي ذلك. إذا كانت العبارة الإيجابية صادقة فالمخرج هو صاحبها.",
-              doors: shuffled.map(({ plaque }) => ({ plaque })),
-              answer: shuffled.findIndex(d => d.isAnswer),
-              hint: "ابحث عن اللوحة التي تقول «المخرج هنا.»."
-            };
-          } else {
-            const pool = shuffleArray(Array.from({ length: 36 }, (_, i) => i + 4)).slice(0, doorCount);
-            const ruleType = cryptoRandInt(3);
-            let candidates = [];
-            let riddle = "";
-            let hint = "";
-
-            if (ruleType === 0) {
-              const d = [2, 3, 5, 7][cryptoRandInt(4)];
-              candidates = pool.filter(n => n % d === 0);
-              if (!candidates.length) {
-                pool[0] = d * (2 + cryptoRandInt(5));
-                candidates = [pool[0]];
-              }
-              riddle = `اختر الباب الذي يحمل رقماً يقبل القسمة على ${d} دون باقٍ.`;
-              hint = `ابحث عن مضاعف للعدد ${d}.`;
-            } else if (ruleType === 1) {
-              candidates = pool.filter(n => n % 2 === 1 && n % 3 !== 0);
-              if (!candidates.length) {
-                pool[0] = 5;
-                candidates = [5];
-              }
-              riddle = "اختر الباب الذي يحمل عدداً فردياً لا يقبل القسمة على 3.";
-              hint = "تحقق من الفردية ثم استبعد مضاعفات 3.";
-            } else {
-              candidates = pool.filter(n => n % 2 === 0 && n % 4 !== 0);
-              if (!candidates.length) {
-                pool[0] = 6;
-                candidates = [6];
-              }
-              riddle = "اختر الباب الذي يحمل عدداً زوجياً لا يقبل القسمة على 4.";
-              hint = "العدد يجب أن يكون زوجياً وليس من مضاعفات 4.";
-            }
-
-            const chosenVal = candidates[cryptoRandInt(candidates.length)];
-            const answer = pool.indexOf(chosenVal);
-            stage = {
-              type: "منطق واستبعاد",
-              title: "شرط الأرقام",
-              riddle,
-              doors: pool.map(n => ({ symbol: String(n) })),
-              answer,
-              hint
-            };
-          }
-        } else {
-          const patternKind = cryptoRandInt(3);
-          const answer = cryptoRandInt(doorCount);
-          let seq = [];
-          let expected = 0;
-          let hint = "";
-          let title = "اكتمال المتتابعة";
-
-          if (patternKind === 0) {
-            const start = 3 + cryptoRandInt(25);
-            const step = 2 + cryptoRandInt(7) + Math.floor(lvlDiff / 4);
-            seq = [start, start + step, start + step * 2, start + step * 3, "؟"];
-            expected = start + step * 4;
-            hint = `الزيادة الثابتة هي +${step}.`;
-          } else if (patternKind === 1) {
-            const start = 2 + cryptoRandInt(12);
-            const d1 = 2 + cryptoRandInt(4);
-            const d2 = d1 + 2;
-            const d3 = d2 + 2;
-            const d4 = d3 + 2;
-            const n1 = start;
-            const n2 = n1 + d1;
-            const n3 = n2 + d2;
-            const n4 = n3 + d3;
-            expected = n4 + d4;
-            seq = [n1, n2, n3, n4, "؟"];
-            title = "الفروق المتصاعدة";
-            hint = `الفروق تزداد بمقدار 2 في كل خطوة (آخر فرق +${d4}).`;
-          } else {
-            const start = 2 + cryptoRandInt(4);
-            const ratio = 2;
-            seq = [start, start * ratio, start * 4, start * 8, "؟"];
-            expected = start * 16;
-            title = "تضاعف الممر";
-            hint = "كل حد يساوي ضعف الحد السابق.";
-          }
-
-          const distractors = new Set();
-          while (distractors.size < doorCount - 1) {
-            const offset = (cryptoRandInt(9) - 4) * (1 + cryptoRandInt(3));
-            const cand = expected + offset;
-            if (cand !== expected && cand > 0) distractors.add(cand);
-          }
-          const distArr = Array.from(distractors);
-          const doors = Array.from({ length: doorCount }, (_, i) => ({
-            symbol: i === answer ? String(expected) : String(distArr.pop())
-          }));
-
-          stage = {
-            type: "أنماط وتسلسل",
-            title,
-            riddle: "أكمل التسلسل باختيار الباب المطابق للحد التالي:",
-            pattern: seq,
-            doors,
-            answer,
-            hint
-          };
-        }
-
-        const check = isSeenStage(stage);
-        if (!check.exists) {
-          recordSeen(check.h);
-          return stage;
-        }
-      }
-
-      seenHashes = new Set(Array.from(seenHashes).slice(-100));
-      return generateNextStage(lvlDiff, num + 1);
+    function renderEraStrip(activeEraId) {
+      const strip = document.getElementById("eraStrip");
+      strip.innerHTML = ERAS.map(e =>
+        `<span class="era-chip ${e.id === activeEraId ? "active" : ""}">${e.id + 1}. ${e.name}</span>`
+      ).join("");
     }
 
-    function setStatus(msg, kind = "info") {
-      statusBar.textContent = msg;
-      statusBar.className = `status-bar ${kind}`;
+    function buildDoorSVG(eraObj, doorData) {
+      const { c1, c2, accent, theme } = eraObj;
+      const mode = doorData.handleMode || "normal";
+      const knobX = mode === "reversed" ? 42 : 158;
+      const knobFill = doorData.dimKnob ? "#6e685f" : accent;
+      const leakSvg = doorData.leak
+        ? `<rect x="34" y="294" width="132" height="5" rx="2.5" fill="#ffe69e" opacity="0.95" />`
+        : "";
+
+      let archSvg = `<path d="M18 76 Q100 10 182 76" fill="none" stroke="${accent}" stroke-width="3" opacity="0.7" />`;
+      if (theme === "ottoman") {
+        archSvg = `<path d="M18 82 Q100 8 182 82 L182 96 L18 96 Z" fill="none" stroke="${accent}" stroke-width="2.5" opacity="0.75" />`;
+      } else if (theme === "greek") {
+        archSvg = `<polygon points="16,74 100,18 184,74" fill="none" stroke="${accent}" stroke-width="3" opacity="0.78" />`;
+      } else if (theme === "roman") {
+        archSvg = `<path d="M22 92 A78 78 0 0 1 178 92" fill="none" stroke="${accent}" stroke-width="4" opacity="0.72" />`;
+      } else if (theme === "andalus") {
+        archSvg = `<path d="M20 84 C55 24, 145 24, 180 84" fill="none" stroke="${accent}" stroke-width="3" stroke-dasharray="6 4" />`;
+      } else if (theme === "cosmic") {
+        archSvg = `<circle cx="100" cy="54" r="24" fill="none" stroke="${accent}" stroke-width="2" opacity="0.75" />`;
+      }
+
+      const handleSvg = mode === "fake"
+        ? `<circle cx="${knobX}" cy="242" r="7" fill="none" stroke="#ff9f68" stroke-dasharray="2 2" stroke-width="2" />`
+        : `<circle cx="${knobX}" cy="242" r="8" fill="${knobFill}" /><rect x="${knobX - 4}" y="248" width="8" height="12" rx="3" fill="${knobFill}" opacity="0.7" />`;
+
+      const rivetsCount = Math.min(6, doorData.rivets || 3);
+      const rivetsSvg = Array.from({ length: rivetsCount }, (_, i) => {
+        const x = 36 + i * ((128) / Math.max(1, rivetsCount - 1));
+        return `<circle cx="${x}" cy="34" r="3.4" fill="${accent}" opacity="0.85" />`;
+      }).join("");
+
+      return `
+        <svg class="door-svg" viewBox="0 0 200 310" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="wood_${theme}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${c1}" />
+              <stop offset="100%" stop-color="${c2}" />
+            </linearGradient>
+          </defs>
+          <rect x="0" y="0" width="200" height="310" rx="16" fill="url(#wood_${theme})" />
+          <rect x="10" y="10" width="180" height="290" rx="12" fill="none" stroke="${accent}" stroke-width="1.6" opacity="0.45" />
+          ${archSvg}
+          ${rivetsSvg}
+          ${handleSvg}
+          ${leakSvg}
+        </svg>
+      `;
     }
 
     function updateHUD() {
-      document.getElementById("hudStage").textContent = String(stageNum);
+      const eraIdx = currentStage ? currentStage.era : Math.floor(globalIndex / 12) % 6;
+      const lvlInEra = (globalIndex % 12) + 1;
+      document.getElementById("hudEra").textContent = `${eraIdx + 1}/6`;
+      document.getElementById("hudLevel").textContent = `${lvlInEra}/12`;
       document.getElementById("hudScore").textContent = String(score);
       document.getElementById("hudBest").textContent = String(bestScore);
       document.getElementById("hudBalance").textContent = String(balance);
       document.getElementById("hudHearts").textContent = "❤️".repeat(Math.max(0, lives)) + "🖤".repeat(Math.max(0, 3 - lives));
-      const pct = ((stageNum - 1) % 12 + 1) / 12 * 100;
-      document.getElementById("progressFill").style.width = `${pct}%`;
+      document.getElementById("progressFill").style.width = `${(lvlInEra / 12) * 100}%`;
 
       const labels = ["استهلالي", "متصاعد", "حذر", "صارم", "مخطوطة", "كابوسي"];
       const tier = labels[Math.min(labels.length - 1, difficulty - 1)];
       document.getElementById("difficultyLabel").textContent = `الصعوبة: ${difficulty} (${tier})`;
+    }
+
+    function setStatus(msg, kind = "info") {
+      const bar = document.getElementById("statusBar");
+      bar.textContent = msg;
+      bar.className = `status-bar ${kind}`;
+    }
+
+    function renderStage() {
+      locked = false;
+      const s = currentStage;
+      const eraObj = ERAS[s.era % ERAS.length];
+      renderEraStrip(eraObj.id);
+      updateHUD();
+
+      document.getElementById("eraSubtitle").textContent = eraObj.title;
+      document.getElementById("stageCategory").textContent = s.type;
+      document.getElementById("stageTitle").textContent = `${s.title} • سؤال ${globalIndex + 1}`;
+      document.getElementById("riddleText").textContent = s.riddle;
+
+      const patternStrip = document.getElementById("patternStrip");
+      if (s.pattern) {
+        patternStrip.style.display = "flex";
+        patternStrip.innerHTML = s.pattern.map(x => `<span>${x}</span>`).join('<span style="opacity:.4">→</span>');
+      } else {
+        patternStrip.style.display = "none";
+      }
+
+      const corridor = document.getElementById("corridor");
+      corridor.innerHTML = "";
+
+      s.doors.forEach((d, idx) => {
+        const frame = document.createElement("div");
+        frame.className = "door-frame";
+
+        const voidEl = document.createElement("div");
+        voidEl.className = "door-void";
+        voidEl.innerHTML = `<div style="font-size:1.8rem;">✦</div><div>مخرج مفتوح</div>`;
+
+        const leaf = document.createElement("button");
+        leaf.type = "button";
+        leaf.className = "door-leaf";
+
+        const centerClass = d.plaque ? "door-center-box" : "door-center-box symbol";
+        const centerText = d.plaque || d.symbol || "◈";
+
+        leaf.innerHTML = `
+          ${buildDoorSVG(eraObj, d)}
+          <div class="door-overlay-content">
+            <span class="door-badge">باب ${idx + 1}</span>
+            <div class="${centerClass}">${centerText}</div>
+            <span class="door-meta-row">${d.meta || `مسامير ${d.rivets || 3}`}</span>
+          </div>
+        `;
+
+        leaf.addEventListener("click", () => handlePick(idx, frame));
+        frame.append(voidEl, leaf);
+        corridor.appendChild(frame);
+      });
+    }
+
+    function loadStage() {
+      currentStage = getStageForIndex(globalIndex);
+      renderStage();
     }
 
     function showOutOfLivesModal() {
@@ -886,8 +967,8 @@
       document.getElementById("endIcon").textContent = "💔";
       document.getElementById("endTitle").textContent = "نفدت المحاولات";
       document.getElementById("endDesc").innerHTML =
-        `رصيدك الحالي: <strong>${balance}</strong> وحدة • مستوى الصعوبة الحالي: <strong>${difficulty}</strong>.<br>` +
-        `يمكنك شحن 3 قلوب (10 وحدات) للمواصلة، أو بدء جولة جديدة بأسئلة متغيرة وأصعب.`;
+        `رصيدك: <strong>${balance}</strong> • الصعوبة: <strong>${difficulty}</strong>.<br>` +
+        `اشحن 3 قلوب (10 رصيد) للمواصلة، أو ابدأ جولة جديدة متغيرة وأصعب.`;
 
       actions.innerHTML = "";
 
@@ -903,9 +984,9 @@
           endOverlay.classList.add("hidden");
           sfxStart();
           updateHUD();
-          setStatus("تم شحن 3 قلوب! واصل الممر.", "ok");
+          setStatus("تم شحن 3 قلوب! أكمل الرحلة.", "ok");
         } else {
-          setStatus("رصيدك غير كافٍ لشحن القلوب.", "err");
+          setStatus("رصيدك غير كافٍ.", "err");
         }
       });
 
@@ -924,81 +1005,21 @@
         showOutOfLivesModal();
       });
 
-      const harderRetryBtn = document.createElement("button");
-      harderRetryBtn.className = "btn btn-install";
-      harderRetryBtn.textContent = "⚡ إعادة بجولة متغيرة وأصعب";
-      harderRetryBtn.addEventListener("click", () => {
+      const harderBtn = document.createElement("button");
+      harderBtn.className = "btn btn-install";
+      harderBtn.textContent = "⚡ جولة متغيرة وأصعب";
+      harderBtn.addEventListener("click", () => {
         difficulty += 1;
-        stageNum = 1;
-        score = 0;
         lives = 3;
+        globalIndex += 1;
         endOverlay.classList.add("hidden");
         sfxStart();
         loadStage();
-        setStatus(`بدأت جولة جديدة بمستوى صعوبة ${difficulty} وأسئلة لا تتكرر.`, "info");
+        setStatus(`بدأت جولة أصعب (مستوى ${difficulty}) بدون تكرار.`, "info");
       });
 
-      actions.append(topupBtn, bonusBtn, harderRetryBtn);
+      actions.append(topupBtn, bonusBtn, harderBtn);
       endOverlay.classList.remove("hidden");
-    }
-
-    function renderStage() {
-      locked = false;
-      updateHUD();
-      const s = currentStage;
-      document.getElementById("stageCategory").textContent = s.type;
-      document.getElementById("stageTitle").textContent = `${s.title} — المرحلة ${stageNum}`;
-      document.getElementById("riddleText").textContent = s.riddle;
-
-      if (s.pattern) {
-        patternStrip.style.display = "flex";
-        patternStrip.innerHTML = s.pattern.map(item => `<span>${item}</span>`).join('<span style="opacity:.35">→</span>');
-      } else {
-        patternStrip.style.display = "none";
-        patternStrip.innerHTML = "";
-      }
-
-      corridor.innerHTML = "";
-      s.doors.forEach((d, idx) => {
-        const frame = document.createElement("div");
-        frame.className = "door-frame" + (d.leak ? " has-leak" : "");
-
-        const voidEl = document.createElement("div");
-        voidEl.className = "door-void";
-        voidEl.innerHTML = `<div style="font-size:1.8rem;margin-bottom:6px;">✨</div><div>مخرج مفتوح</div>`;
-
-        const leaf = document.createElement("button");
-        leaf.type = "button";
-        leaf.className = "door-leaf";
-
-        const rivetsHtml = d.rivets
-          ? `<div class="rivets-row">${'<span class="rivet"></span>'.repeat(d.rivets)}</div>`
-          : `<div class="rivets-row"></div>`;
-
-        const centerHtml = d.plaque
-          ? `<div class="plaque">${d.plaque}</div>`
-          : `<div class="door-symbol">${d.symbol || "◈"}</div>`;
-
-        leaf.innerHTML = `
-          ${rivetsHtml}
-          <span class="door-num">باب ${idx + 1}</span>
-          ${centerHtml}
-          <div class="handle-row ${d.leftHandle ? "left" : ""}">
-            <span class="knob ${d.dimKnob ? "dim" : ""}"></span>
-          </div>
-          <div class="light-leak"></div>
-        `;
-
-        leaf.addEventListener("click", () => handlePick(idx, frame));
-        frame.appendChild(voidEl);
-        frame.appendChild(leaf);
-        corridor.appendChild(frame);
-      });
-    }
-
-    function loadStage() {
-      currentStage = generateNextStage(difficulty, stageNum);
-      renderStage();
     }
 
     function handlePick(idx, frame) {
@@ -1015,13 +1036,10 @@
           localStorage.setItem("doors_logic_best", String(bestScore));
         }
         sfxWinDoor();
-        setStatus(`إجابة دقيقة! الباب ${idx + 1} هو المخرج.`, "ok");
-        stageNum += 1;
+        setStatus(`أحسنت! فُتح الباب ${idx + 1}.`, "ok");
+        globalIndex += 1;
         updateHUD();
-
-        setTimeout(() => {
-          loadStage();
-        }, 1050);
+        setTimeout(loadStage, 1050);
       } else {
         lives -= 1;
         difficulty += 1;
@@ -1030,16 +1048,15 @@
         frame.classList.remove("wrong");
         void frame.offsetWidth;
         frame.classList.add("wrong");
-        setStatus(`الباب ${idx + 1} مغلق! ارتفعت الصعوبة إلى ${difficulty} وفقدت محاولة.`, "err");
+        setStatus(`الباب ${idx + 1} مغلق! ارتفعت الصعوبة إلى ${difficulty}.`, "err");
         updateHUD();
 
         if (lives <= 0) {
           locked = true;
           setTimeout(showOutOfLivesModal, 700);
         } else {
-          setTimeout(() => {
-            loadStage();
-          }, 900);
+          globalIndex += 1;
+          setTimeout(loadStage, 950);
         }
       }
     }
@@ -1052,11 +1069,12 @@
         return;
       }
       const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-      if (isIOS) {
-        setStatus("على iPhone/iPad: اضغط زر المشاركة (Share) ثم «إضافة إلى الشاشة الرئيسية».", "info");
-      } else {
-        setStatus("للتثبيت: افتح قائمة المتصفح (⋮) واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».", "info");
-      }
+      setStatus(
+        isIOS
+          ? "على iPhone/iPad: اضغط المشاركة (Share) ثم «إضافة إلى الشاشة الرئيسية»."
+          : "للتثبيت: افتح قائمة المتصفح (⋮) واختر «تثبيت التطبيق».",
+        "info"
+      );
     }
 
     window.addEventListener("beforeinstallprompt", (e) => {
@@ -1100,8 +1118,8 @@
       requestAnimationFrame(() => { bar.style.width = "100%"; });
       setTimeout(() => {
         btn.disabled = false;
-        status.textContent = "المخطوطة جاهزة. اختر «ابدأ الرحلة» لدخول الممر.";
-      }, 2800);
+        status.textContent = "المخطوطة جاهزة. اختر «ابدأ الرحلة».";
+      }, 3000);
     });
 
     window.addEventListener("pointerdown", () => {
