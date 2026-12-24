@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0d1018" />
+  <meta name="theme-color" content="#080b12" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -12,18 +12,17 @@
   <style>
     :root {
       --bg-deep: #05070c;
-      --bg-hall: #0e1320;
-      --panel: rgba(15, 20, 32, 0.94);
-      --border: rgba(229, 178, 98, 0.22);
-      --text: #f3f6fc;
-      --muted: #98a5bd;
+      --panel: rgba(13, 18, 30, 0.9);
+      --border: rgba(229, 178, 98, 0.25);
+      --text: #f4f7fc;
+      --muted: #9aa7bf;
       --gold: #e5b262;
-      --gold-bright: #ffe09e;
+      --gold-bright: #ffe3a6;
       --cyan: #67d0ff;
       --ok: #2ecc71;
       --err: #ff5c62;
-      --font-manuscript: "Amiri", "Scheherazade New", Georgia, serif;
-      --font-latin: "Cinzel", Georgia, serif;
+      --font-ar: "Amiri", "Scheherazade New", Georgia, serif;
+      --font-en: "Cinzel", Georgia, serif;
     }
 
     * { box-sizing: border-box; user-select: none; }
@@ -31,444 +30,215 @@
     body {
       margin: 0;
       min-height: 100vh;
-      font-family: var(--font-manuscript);
+      font-family: var(--font-ar);
       color: var(--text);
-      background:
-        radial-gradient(ellipse at 50% 0%, rgba(229, 178, 98, 0.16), transparent 55%),
-        radial-gradient(circle at 12% 88%, rgba(103, 208, 255, 0.08), transparent 42%),
-        linear-gradient(180deg, var(--bg-hall), var(--bg-deep) 82%);
+      background: radial-gradient(circle at 50% 0%, rgba(229, 178, 98, 0.14), transparent 55%), var(--bg-deep);
       display: flex;
       justify-content: center;
-      align-items: center;
-      padding: 16px;
+      padding: 12px;
       overflow-x: hidden;
     }
 
-    .difficulty-ribbon {
-      position: fixed;
-      top: 14px;
-      inset-inline-end: 14px;
-      z-index: 60;
-      background: linear-gradient(135deg, rgba(46, 31, 14, 0.97), rgba(13, 17, 28, 0.97));
-      border: 1px solid rgba(229, 178, 98, 0.65);
-      border-radius: 12px 4px 12px 4px;
-      padding: 7px 14px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(255, 224, 158, 0.2);
-      font-size: 1rem;
-      color: var(--gold-bright);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .difficulty-ribbon .lvl-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--gold);
-      box-shadow: 0 0 12px var(--gold);
-    }
-
-    .game-shell {
+    .app {
       width: 100%;
-      max-width: 1080px;
+      max-width: 1120px;
       background: var(--panel);
-      backdrop-filter: blur(18px);
       border: 1px solid var(--border);
-      border-radius: 28px;
-      padding: 24px;
-      box-shadow: 0 36px 100px rgba(0, 0, 0, 0.78);
-      position: relative;
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.8);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
 
-    .header {
+    .top-bar {
       display: flex;
       flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 14px;
-      padding-bottom: 16px;
-      padding-top: 18px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
-    }
-
-    .brand { display: flex; align-items: center; gap: 14px; }
-    .brand-icon {
-      width: 52px;
-      height: 52px;
-      border-radius: 16px;
-      display: grid;
-      place-items: center;
-      font-size: 1.65rem;
-      background: linear-gradient(145deg, rgba(229, 178, 98, 0.24), rgba(255, 255, 255, 0.03));
-      border: 1px solid rgba(229, 178, 98, 0.45);
-    }
-
-    .brand h1 { margin: 0; font-size: 1.45rem; color: var(--gold-bright); }
-    .brand .latin-sub {
-      font-family: var(--font-latin);
-      font-size: 0.78rem;
-      color: var(--gold);
-      letter-spacing: 1.6px;
-      display: block;
-      margin-top: 2px;
-    }
-    .brand p { margin: 2px 0 0; font-size: 0.92rem; color: var(--muted); }
-
-    .hud { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .pill {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.94rem;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .hearts { color: #ff6b72; letter-spacing: 2px; font-size: 1rem; }
-
-    .era-strip { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 8px; }
-    .era-chip {
-      font-size: 0.88rem;
-      padding: 4px 12px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      background: rgba(255, 255, 255, 0.03);
-      color: var(--muted);
-    }
-    .era-chip.active {
-      color: #151008;
-      background: linear-gradient(135deg, #c99242, #f1c87a);
-      border-color: transparent;
-      font-weight: 700;
-    }
-
-    .progress-track {
-      width: 100%;
-      height: 6px;
-      background: rgba(255, 255, 255, 0.07);
-      border-radius: 999px;
-      margin: 10px 0 16px;
-      overflow: hidden;
-    }
-    .progress-fill {
-      height: 100%;
-      width: 8%;
-      background: linear-gradient(90deg, var(--gold), var(--gold-bright));
-      border-radius: 999px;
-      transition: width 0.5s ease;
-    }
-
-    .riddle-panel {
-      background: linear-gradient(180deg, rgba(6, 9, 16, 0.72), rgba(16, 22, 36, 0.55));
-      border: 1px solid rgba(229, 178, 98, 0.28);
-      border-radius: 20px;
-      padding: 18px 22px;
-      margin-bottom: 16px;
-    }
-    .riddle-meta {
-      display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      margin-bottom: 8px;
-      flex-wrap: wrap;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
-    .category-tag {
-      font-size: 0.9rem;
+
+    .brand h1 { margin: 0; font-size: 1.38rem; color: var(--gold-bright); }
+    .brand .en { font-family: var(--font-en); font-size: 0.76rem; color: var(--gold); letter-spacing: 1.6px; }
+    .brand p { margin: 2px 0 0; font-size: 0.92rem; color: var(--muted); }
+
+    .ribbon-inline {
+      background: linear-gradient(135deg, rgba(52, 35, 15, 0.96), rgba(16, 21, 34, 0.96));
+      border: 1px solid rgba(229, 178, 98, 0.6);
       color: var(--gold-bright);
-      background: rgba(229, 178, 98, 0.15);
-      padding: 3px 12px;
-      border-radius: 999px;
-      border: 1px solid rgba(229, 178, 98, 0.35);
-    }
-    .riddle-text { margin: 0; font-size: 1.24rem; line-height: 1.75; color: var(--text); }
-
-    .pattern-strip {
+      padding: 6px 14px;
+      border-radius: 12px 4px 12px 4px;
+      font-size: 0.96rem;
       display: flex;
-      justify-content: center;
       align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-top: 14px;
-      padding: 10px 16px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px dashed rgba(229, 178, 98, 0.28);
-      font-size: 1.38rem;
-      letter-spacing: 1.5px;
+      gap: 8px;
+      white-space: nowrap;
+    }
+    .ribbon-inline i {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--gold); box-shadow: 0 0 10px var(--gold); display: inline-block;
     }
 
-    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+    .hud { display: flex; flex-wrap: wrap; gap: 7px; }
+    .pill {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+    }
+    .hearts { color: #ff6b72; letter-spacing: 1px; }
+
+    .riddle-box {
+      background: rgba(6, 9, 16, 0.72);
+      border: 1px solid rgba(229, 178, 98, 0.25);
+      border-radius: 16px;
+      padding: 14px 18px;
+    }
+    .riddle-meta { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+    .tag {
+      background: rgba(229, 178, 98, 0.16);
+      color: var(--gold-bright);
+      border: 1px solid rgba(229, 178, 98, 0.35);
+      padding: 2px 11px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+    }
+    .riddle-text { margin: 0; font-size: 1.18rem; line-height: 1.7; }
+    .pattern-strip {
+      display: none; justify-content: center; gap: 10px; flex-wrap: wrap;
+      margin-top: 10px; padding: 8px 12px; border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04); font-size: 1.25rem;
+    }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     button.btn {
-      font-family: var(--font-manuscript);
+      font-family: var(--font-ar);
       background: rgba(255, 255, 255, 0.07);
       color: var(--text);
       border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 12px;
-      padding: 8px 15px;
-      font-size: 1rem;
+      border-radius: 11px;
+      padding: 7px 14px;
+      font-size: 0.98rem;
       cursor: pointer;
-      transition: 0.2s ease;
     }
-    button.btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.15); transform: translateY(-1px); }
     button.btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    button.btn-primary {
-      background: linear-gradient(135deg, #c99242, #e5b262);
-      color: #14110b;
-      font-weight: 700;
-      border: none;
-    }
-    button.btn-install {
-      background: rgba(103, 208, 255, 0.14);
-      border-color: rgba(103, 208, 255, 0.42);
-      color: var(--cyan);
-    }
+    button.btn-gold { background: linear-gradient(135deg, #c99242, #e5b262); color: #141008; font-weight: 700; border: none; }
+    button.btn-cyan { background: rgba(103, 208, 255, 0.15); border-color: rgba(103, 208, 255, 0.42); color: var(--cyan); }
 
-    .corridor {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
-      gap: 20px;
-      perspective: 1500px;
-      padding: 22px 14px 28px;
-      border-radius: 22px;
-      background:
-        radial-gradient(ellipse at 50% 100%, rgba(229, 178, 98, 0.12), transparent 62%),
-        linear-gradient(180deg, rgba(4, 6, 11, 0.85), rgba(11, 15, 25, 0.96));
-      border: 1px solid rgba(229, 178, 98, 0.18);
-      box-shadow: inset 0 28px 70px rgba(0, 0, 0, 0.85);
-      margin-bottom: 16px;
-    }
-
-    .door-frame {
+    /* 3D Stage Viewport */
+    .stage-3d-wrap {
       position: relative;
-      height: 344px;
-      border-radius: 24px 24px 8px 8px;
-      padding: 7px 7px 0;
-      background: linear-gradient(180deg, #2a3247, #0b0e16);
-      border: 1px solid rgba(229, 178, 98, 0.28);
-      box-shadow: 0 22px 44px rgba(0, 0, 0, 0.78);
+      width: 100%;
+      height: 430px;
+      border-radius: 20px;
       overflow: hidden;
+      border: 1px solid rgba(229, 178, 98, 0.28);
+      background: #04060b;
     }
+    #threeCanvas { width: 100%; height: 100%; display: block; }
 
-    .door-void {
+    .door-buttons-bar {
       position: absolute;
-      inset: 7px 7px 0;
-      border-radius: 18px 18px 0 0;
-      background: radial-gradient(circle at center, rgba(46, 204, 113, 0.3), #05090e 78%);
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      padding: 12px;
-      font-weight: 700;
-      font-size: 1.15rem;
-      color: var(--ok);
-      z-index: 1;
+      inset-inline: 12px;
+      bottom: 12px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 8px;
+      z-index: 10;
     }
-
-    .door-leaf {
-      position: relative;
-      z-index: 2;
-      width: 100%;
-      height: 100%;
-      border: none;
-      border-radius: 18px 18px 0 0;
-      padding: 0;
-      cursor: pointer;
-      background: transparent;
-      transform-origin: left center;
-      transition: transform 0.88s cubic-bezier(0.2, 0.9, 0.3, 1), filter 0.25s ease;
-    }
-    .door-leaf:hover { filter: brightness(1.1); }
-    .door-frame.open .door-leaf { transform: rotateY(-114deg); pointer-events: none; }
-    .door-frame.wrong .door-leaf {
-      animation: shake 0.44s ease;
-      filter: drop-shadow(0 0 14px rgba(255, 92, 98, 0.75));
-    }
-
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      22% { transform: translateX(-8px); }
-      48% { transform: translateX(8px); }
-      74% { transform: translateX(-4px); }
-    }
-
-    .door-canvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-      border-radius: 18px 18px 0 0;
-    }
-
-    .door-overlay-content {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: 66px 12px 24px;
-      pointer-events: none;
-    }
-
-    .door-badge {
-      font-size: 0.86rem;
+    .door-pick-btn {
+      font-family: var(--font-ar);
+      background: rgba(9, 13, 23, 0.88);
       color: var(--gold-bright);
-      background: rgba(7, 9, 15, 0.82);
-      border: 1px solid rgba(229, 178, 98, 0.45);
-      padding: 2px 12px;
-      border-radius: 999px;
-    }
-
-    .door-center-box {
-      width: 92%;
-      min-height: 76px;
-      border-radius: 10px;
-      background: rgba(6, 9, 15, 0.78);
-      border: 1px solid rgba(229, 178, 98, 0.32);
-      padding: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
+      border: 1px solid rgba(229, 178, 98, 0.48);
+      border-radius: 12px;
+      padding: 8px 10px;
       font-size: 0.96rem;
-      line-height: 1.4;
-      color: #f6eedc;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      line-height: 1.35;
     }
-    .door-center-box.symbol { font-size: 1.88rem; font-weight: 700; color: var(--gold-bright); }
+    .door-pick-btn:hover { background: rgba(229, 178, 98, 0.22); }
 
-    .door-meta-row {
-      font-size: 0.78rem;
-      color: #e4d2ad;
-      background: rgba(0, 0, 0, 0.62);
-      padding: 2px 9px;
-      border-radius: 8px;
-    }
-
-    .status-bar {
-      min-height: 48px;
-      padding: 12px 16px;
-      border-radius: 14px;
+    .status {
+      padding: 11px 16px;
+      border-radius: 13px;
       background: rgba(0, 0, 0, 0.35);
       border: 1px solid rgba(255, 255, 255, 0.1);
-      font-size: 1.05rem;
       text-align: center;
+      font-size: 1.04rem;
     }
-    .status-bar.ok { border-color: rgba(46, 204, 113, 0.45); color: var(--ok); }
-    .status-bar.err { border-color: rgba(255, 92, 98, 0.45); color: #ff8f93; }
-    .status-bar.info { border-color: rgba(103, 208, 255, 0.4); color: var(--cyan); }
+    .status.ok { border-color: rgba(46, 204, 113, 0.5); color: var(--ok); }
+    .status.err { border-color: rgba(255, 92, 98, 0.5); color: #ff8f93; }
+    .status.info { border-color: rgba(103, 208, 255, 0.45); color: var(--cyan); }
 
     .overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(5, 7, 12, 0.94);
-      backdrop-filter: blur(12px);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 20px;
-      z-index: 50;
-      opacity: 1;
-      transition: opacity 0.6s ease;
+      position: fixed; inset: 0; background: rgba(4, 6, 11, 0.94);
+      display: flex; justify-content: center; align-items: center; padding: 18px; z-index: 100;
+      transition: opacity 0.55s ease;
     }
     .overlay.hidden { display: none; }
     .overlay.fading { opacity: 0; pointer-events: none; }
-
     .modal {
-      width: 100%;
-      max-width: 540px;
-      background: #111726;
-      border: 1px solid rgba(229, 178, 98, 0.42);
-      border-radius: 24px;
-      padding: 30px 24px;
-      text-align: center;
-      box-shadow: 0 32px 75px rgba(0, 0, 0, 0.85);
+      width: 100%; max-width: 530px; background: #101624;
+      border: 1px solid rgba(229, 178, 98, 0.42); border-radius: 22px; padding: 28px 22px; text-align: center;
     }
-    .modal h2 { margin: 0 0 6px; font-size: 1.7rem; color: var(--gold-bright); }
-    .modal .latin-title {
-      font-family: var(--font-latin);
-      color: var(--gold);
-      font-size: 0.92rem;
-      letter-spacing: 2px;
-      margin-bottom: 12px;
+    .quote {
+      font-size: 1.48rem; color: var(--gold-bright); font-style: italic;
+      padding: 12px 16px; margin: 12px 0 16px;
+      border-top: 1px solid rgba(229, 178, 98, 0.35); border-bottom: 1px solid rgba(229, 178, 98, 0.35);
     }
-    .modal p { margin: 0 0 18px; color: var(--muted); line-height: 1.75; font-size: 1.06rem; }
-
-    .manuscript-quote {
-      font-family: var(--font-manuscript);
-      font-size: 1.52rem;
-      line-height: 1.85;
-      color: #f9dfa8;
-      padding: 14px 18px;
-      margin: 12px 0 18px;
-      border-top: 1px solid rgba(229, 178, 98, 0.4);
-      border-bottom: 1px solid rgba(229, 178, 98, 0.4);
-      background: radial-gradient(circle at center, rgba(229, 178, 98, 0.12), transparent 75%);
-      font-style: italic;
-    }
-    .intro-meter {
-      width: 100%;
-      height: 3px;
-      background: rgba(255, 255, 255, 0.12);
-      border-radius: 99px;
-      overflow: hidden;
-      margin-bottom: 16px;
-    }
-    .intro-meter > i {
-      display: block;
-      height: 100%;
-      width: 0%;
-      background: var(--gold);
-      transition: width 3s linear;
-    }
+    .meter { width: 100%; height: 3px; background: rgba(255,255,255,0.12); border-radius: 99px; overflow: hidden; margin-bottom: 14px; }
+    .meter > i { display: block; height: 100%; width: 0%; background: var(--gold); transition: width 3s linear; }
     .modal-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
   </style>
 </head>
 <body>
 
-  <aside class="difficulty-ribbon" id="difficultyRibbon">
-    <span class="lvl-dot"></span>
-    <span id="difficultyLabel">الصعوبة: 1 (استهلالي)</span>
-  </aside>
-
   <div class="overlay" id="startOverlay">
     <div class="modal">
-      <div style="font-size: 3rem; margin-bottom: 6px;">🏛️</div>
-      <h2>﴿ أَبْـوَابُ الـزَّمَـنِ ﴾</h2>
-      <div class="latin-title">𝔇𝔬𝔬𝔯𝔰 𝔬𝔣 𝔄𝔤𝔢𝔰</div>
-      <blockquote class="manuscript-quote">
-        «مئات الأسرار، عشرات الأبواب، وعقل واحد لفتحها جميعاً»
-      </blockquote>
-      <div class="intro-meter"><i id="introBar"></i></div>
-      <p id="introStatus">محرك Canvas 2D • 6 عصور × 12 ليفل (72 سؤالاً فريداً ثم توليد لا نهائي).</p>
+      <div style="font-size: 2.8rem;">🏛️</div>
+      <h2 style="margin: 4px 0; color: var(--gold-bright);">﴿ أَبْـوَابُ الـزَّمَـنِ ﴾</h2>
+      <div style="font-family: var(--font-en); color: var(--gold); font-size: 0.88rem; letter-spacing: 2px;">𝔇𝔬𝔬𝔯𝔰 𝔬𝔣 𝔄𝔤𝔢𝔰 • 3D</div>
+      <blockquote class="quote">«مئات الأسرار، عشرات الأبواب، وعقل واحد لفتحها جميعاً»</blockquote>
+      <div class="meter"><i id="introBar"></i></div>
+      <p id="introStatus" style="color: var(--muted);">محرك Three.js ثلاثي الأبعاد • 6 عصور × 12 ليفل.</p>
       <div class="modal-actions">
-        <button class="btn btn-primary" id="startBtn" disabled style="padding: 11px 28px; font-size: 1.1rem;">ابدأ الرحلة</button>
-        <button class="btn btn-install" id="modalInstallBtn">📲 تثبيت اللعبة</button>
+        <button class="btn btn-gold" id="startBtn" disabled>ابدأ الرحلة</button>
+        <button class="btn btn-cyan" id="modalInstallBtn">📲 تثبيت اللعبة</button>
       </div>
     </div>
   </div>
 
   <div class="overlay hidden" id="endOverlay">
     <div class="modal">
-      <div id="endIcon" style="font-size: 3rem; margin-bottom: 8px;">💔</div>
-      <h2 id="endTitle">نفدت المحاولات</h2>
-      <p id="endDesc"></p>
+      <div id="endIcon" style="font-size: 2.8rem;">💔</div>
+      <h2 id="endTitle" style="margin: 6px 0; color: var(--gold-bright);">نفدت المحاولات</h2>
+      <p id="endDesc" style="color: var(--muted); line-height: 1.7;"></p>
       <div class="modal-actions" id="endActions"></div>
     </div>
   </div>
 
-  <div class="game-shell">
-    <header class="header">
+  <div class="app">
+    <header class="top-bar">
       <div class="brand">
-        <div class="brand-icon">🚪</div>
         <div>
           <h1>﴿ أَبْـوَابُ الـزَّمَـنِ ﴾</h1>
-          <span class="latin-sub">𝔇𝔬𝔬𝔯𝔰 𝔬𝔣 𝔄𝔤𝔢𝔰 • CANVAS 2D ENGINE</span>
+          <span class="en">𝔇𝔬𝔬𝔯𝔰 𝔬𝔣 𝔄𝔤𝔢𝔰 • THREE.JS</span>
           <p id="eraSubtitle">العصر الأول: بوابة بابل</p>
         </div>
       </div>
+
+      <div class="ribbon-inline">
+        <i></i>
+        <span id="diffLabel">الصعوبة: 1 (استهلالي)</span>
+      </div>
+
       <div class="hud">
         <div class="pill">المرحلة: <strong id="hudEra">1/6</strong></div>
         <div class="pill">الليفل: <strong id="hudLevel">1/12</strong></div>
@@ -479,42 +249,42 @@
       </div>
     </header>
 
-    <div class="era-strip" id="eraStrip"></div>
-
-    <div class="progress-track">
-      <div class="progress-fill" id="progressFill"></div>
-    </div>
-
-    <section class="riddle-panel">
+    <section class="riddle-box">
       <div class="riddle-meta">
-        <span class="category-tag" id="stageCategory">بابل • ملاحظة معمارية</span>
+        <span class="tag" id="stageCategory">بابل • 3D</span>
         <span style="color: var(--muted);" id="stageTitle">الليفل 1</span>
       </div>
       <p class="riddle-text" id="riddleText"></p>
-      <div class="pattern-strip" id="patternStrip" style="display:none;"></div>
+      <div class="pattern-strip" id="patternStrip"></div>
     </section>
 
-    <div class="toolbar">
+    <div class="controls">
       <button class="btn" id="hintBtn">💡 تلميح (-20 نقطة)</button>
-      <button class="btn btn-install" id="installBtn">📲 تثبيت اللعبة</button>
+      <button class="btn btn-cyan" id="installBtn">📲 تثبيت اللعبة</button>
       <button class="btn" id="muteBtn">🔊 الصوت: مفعّل</button>
     </div>
 
-    <main class="corridor" id="corridor"></main>
-    <div class="status-bar info" id="statusBar">تفحّص نقوش الأبواب ومقابضها بدقة قبل أن تفتح.</div>
+    <div class="stage-3d-wrap">
+      <canvas id="threeCanvas"></canvas>
+      <div class="door-buttons-bar" id="doorButtonsBar"></div>
+    </div>
+
+    <div class="status info" id="statusBar">اختر الباب من الممر ثلاثي الأبعاد أو من الأزرار بالأسفل.</div>
   </div>
 
-  <script>
+  <script type="module">
+    import * as THREE from "https://unpkg.com/three@0.169.0/build/three.module.js";
+
     const ERAS = [
-      { id: 0, name: "بابل", title: "العصر الأول: بوابة بابل", theme: "babylon", top: "#6e4722", bot: "#1c1108", trim: "#eab866", glow: "rgba(234,184,102,0.55)" },
-      { id: 1, name: "العثماني", title: "العصر الثاني: البوابة العثمانية", theme: "ottoman", top: "#195248", bot: "#081916", trim: "#6be5c8", glow: "rgba(107,229,200,0.45)" },
-      { id: 2, name: "اليونان", title: "العصر الثالث: معبد اليونان", theme: "greek", top: "#485d7d", bot: "#121926", trim: "#c3dcff", glow: "rgba(195,220,255,0.45)" },
-      { id: 3, name: "روما", title: "العصر الرابع: قوس روما", theme: "roman", top: "#783129", bot: "#210c0a", trim: "#f2ad7b", glow: "rgba(242,173,123,0.48)" },
-      { id: 4, name: "الأندلس", title: "العصر الخامس: حصن الأندلس", theme: "andalus", top: "#274775", bot: "#0b1424", trim: "#84ceff", glow: "rgba(132,206,255,0.45)" },
-      { id: 5, name: "الكوني", title: "العصر السادس: العتبة الكونية", theme: "cosmic", top: "#462b73", bot: "#0f081c", trim: "#eab8ff", glow: "rgba(234,184,255,0.5)" }
+      { id: 0, name: "بابل", title: "العصر الأول: بوابة بابل", wall: 0x3b2616, door: 0x6e4722, trim: 0xeab866, light: 0xffd28a },
+      { id: 1, name: "العثماني", title: "العصر الثاني: البوابة العثمانية", wall: 0x13332d, door: 0x1d5c50, trim: 0x6be5c8, light: 0x9cf5e0 },
+      { id: 2, name: "اليونان", title: "العصر الثالث: معبد اليونان", wall: 0x222d3f, door: 0x4b6082, trim: 0xc3dcff, light: 0xdbe9ff },
+      { id: 3, name: "روما", title: "العصر الرابع: قوس روما", wall: 0x3d1915, door: 0x783129, trim: 0xf2ad7b, light: 0xffc8a1 },
+      { id: 4, name: "الأندلس", title: "العصر الخامس: حصن الأندلس", wall: 0x142642, door: 0x294b7a, trim: 0x84ceff, light: 0xb6e2ff },
+      { id: 5, name: "الكوني", title: "العصر السادس: العتبة الكونية", wall: 0x1c1230, door: 0x452b73, trim: 0xeab8ff, light: 0xf3d4ff }
     ];
 
-    const SEEN_KEY = "doors_ages_seen_v1";
+    const SEEN_KEY = "doors_3d_seen_v1";
     const BONUS_USED_KEY = "doors_bonus20_used_v1";
 
     let globalIndex = 0;
@@ -531,20 +301,64 @@
     let locked = false;
     let audioCtx = null;
     let deferredPrompt = null;
-    const externalDoorImages = {};
 
-    // Optional external image loader (falls back cleanly to Canvas procedural textures)
-    ERAS.forEach(era => {
-      const img = new Image();
-      img.onload = () => { externalDoorImages[era.theme] = img; };
-      img.src = `./assets/doors/${era.theme}.webp`;
-    });
+    // Three.js scene setup
+    const canvas = document.getElementById("threeCanvas");
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
 
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x05070c, 0.055);
+
+    const camera = new THREE.PerspectiveCamera(48, 16 / 9, 0.1, 60);
+    camera.position.set(0, 1.85, 7.6);
+    camera.lookAt(0, 1.45, 0);
+
+    const ambient = new THREE.AmbientLight(0xffffff, 0.55);
+    const pointGold = new THREE.PointLight(0xffd28a, 18, 22);
+    pointGold.position.set(0, 4.2, 3.2);
+    const rimLight = new THREE.DirectionalLight(0x88b4ff, 0.9);
+    rimLight.position.set(-4, 5, 4);
+    scene.add(ambient, pointGold, rimLight);
+
+    const doorsGroup = new THREE.Group();
+    scene.add(doorsGroup);
+    let doorMeshes = [];
+
+    // Floor & back wall
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(24, 16),
+      new THREE.MeshStandardMaterial({ color: 0x0d1018, roughness: 0.75, metalness: 0.2 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    scene.add(floor);
+
+    const backWall = new THREE.Mesh(
+      new THREE.BoxGeometry(24, 8, 0.5),
+      new THREE.MeshStandardMaterial({ color: 0x1b1510, roughness: 0.9 })
+    );
+    backWall.position.set(0, 4, -0.65);
+    scene.add(backWall);
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+
+    function resize3D() {
+      const wrap = canvas.parentElement;
+      const w = wrap.clientWidth;
+      const h = wrap.clientHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / Math.max(1, h);
+      camera.updateProjectionMatrix();
+    }
+    window.addEventListener("resize", resize3D);
+    resize3D();
+
+    // Curated 72 non-repeating puzzles
     const CURATED_72 = buildCurated72();
-
     function buildCurated72() {
       const list = [];
-      const uniqueNumSets = [
+      const sets = [
         [13, 29, 41, 57], [18, 24, 35, 49], [11, 22, 33, 44], [19, 37, 53, 61],
         [14, 27, 42, 63], [17, 28, 39, 56], [12, 25, 38, 51], [16, 31, 46, 64],
         [21, 34, 47, 59], [15, 26, 45, 62], [23, 36, 48, 65], [10, 20, 30, 43],
@@ -552,129 +366,92 @@
         [79, 91, 104, 118], [81, 93, 106, 120], [82, 95, 109, 121], [85, 97, 111, 124],
         [87, 98, 113, 126], [89, 101, 114, 128], [90, 103, 116, 130], [92, 107, 119, 132]
       ];
-
       const seqs = [
-        { p: [3, 6, 12, 24, "؟"], ans: "48", hint: "الضرب في 2 في كل خطوة." },
-        { p: [5, 9, 17, 33, "؟"], ans: "65", hint: "الفرق يتضاعف: +4، +8، +16، +32." },
-        { p: [2, 5, 10, 17, "؟"], ans: "26", hint: "أضف الأعداد الفردية المتتالية." },
-        { p: [100, 91, 82, 73, "؟"], ans: "64", hint: "اطرح 9 في كل مرة." },
-        { p: [4, 7, 13, 25, "؟"], ans: "49", hint: "الفرق يتضاعف: +3، +6، +12، +24." },
-        { p: [1, 4, 9, 16, "؟"], ans: "25", hint: "مربعات الأعداد الطبيعية." },
-        { p: [6, 11, 21, 36, "؟"], ans: "56", hint: "الفروق: +5، +10، +15، +20." },
-        { p: [81, 77, 70, 60, "؟"], ans: "47", hint: "الفروق: -4، -7، -10، -13." },
-        { p: [7, 14, 28, 56, "؟"], ans: "112", hint: "تضاعف مستمر." },
-        { p: [12, 15, 21, 30, "؟"], ans: "42", hint: "الفرق يزيد 3 كل مرة." },
-        { p: [3, 8, 18, 38, "؟"], ans: "78", hint: "الفرق يتضاعف: +5، +10، +20، +40." },
-        { p: [64, 58, 50, 40, "؟"], ans: "28", hint: "اطرح 6، 8، 10، 12." }
+        { p: [3, 6, 12, 24, "؟"], ans: "48", hint: "الضرب في 2." },
+        { p: [5, 9, 17, 33, "؟"], ans: "65", hint: "الفرق يتضاعف." },
+        { p: [2, 5, 10, 17, "؟"], ans: "26", hint: "أضف الأعداد الفردية." },
+        { p: [100, 91, 82, 73, "؟"], ans: "64", hint: "اطرح 9." },
+        { p: [1, 4, 9, 16, "؟"], ans: "25", hint: "مربعات الأعداد." },
+        { p: [6, 11, 21, 36, "؟"], ans: "56", hint: "فروق متصاعدة." }
       ];
 
       for (let era = 0; era < 6; era++) {
-        const eraName = ERAS[era].name;
         for (let lvl = 0; lvl < 12; lvl++) {
           const idx = era * 12 + lvl;
-          const kind = lvl % 6;
-
-          if (kind === 0) {
+          const k = lvl % 5;
+          if (k === 0) {
             const ans = (era + lvl) % 4;
-            const doors = [0, 1, 2, 3].map(i => ({
-              rivets: 3 + (era % 3),
-              handleMode: i === ans ? (lvl % 2 === 0 ? "reversed" : "fake") : "normal",
-              meta: i === ans ? "مقبض مريب" : "مقبض ثابت"
-            }));
             list.push({
               era,
-              type: `${eraName} • خدعة المقبض`,
+              type: `${ERAS[era].name} • خدعة المقبض`,
               title: `الليفل ${lvl + 1}`,
-              riddle: lvl % 2 === 0
-                ? "أحد الأبواب مقبضه معكوس الاتجاه عن بقية بوابات العصر."
-                : "أحد الأبواب يحمل مقبضاً مزيفاً بلا قاعدة معدنية واضحة.",
-              doors,
+              riddle: lvl % 2 === 0 ? "أحد الأبواب مقبضه معكوس الاتجاه." : "أحد الأبواب مقبضه مزيف/مفقود.",
+              doors: [0, 1, 2, 3].map(i => ({
+                label: `باب ${i + 1}`,
+                handleMode: i === ans ? (lvl % 2 === 0 ? "reversed" : "fake") : "normal"
+              })),
               answer: ans,
-              hint: "دقق في شكل المقبض وقاعدته أسفل الباب."
+              hint: "راقب المقبض المعدني ثلاثي الأبعاد على كل باب."
             });
-          } else if (kind === 1) {
+          } else if (k === 1) {
             const ans = (lvl * 2 + era) % 4;
-            const leakMode = era % 2 === 0;
-            const doors = [0, 1, 2, 3].map(i => ({
-              rivets: 2 + ((era + lvl) % 4),
-              leak: leakMode && i === ans,
-              dimKnob: !leakMode && i === ans,
-              meta: leakMode ? "عتبة سفلية" : "لمعان المعدن"
-            }));
+            const leak = era % 2 === 0;
             list.push({
               era,
-              type: `${eraName} • ملاحظة دقيقة`,
+              type: `${ERAS[era].name} • ملاحظة 3D`,
               title: `الليفل ${lvl + 1}`,
-              riddle: leakMode
-                ? "يتسلل خيط ضوء خافت من أسفل الباب الصحيح فقط."
-                : "المخرج مقبضه باهت منطفئ البريق مقارنة بالبقية.",
-              doors,
+              riddle: leak ? "يتسلل ضوء خافت من أسفل الباب الصحيح." : "المخرج مقبضه باهت فاقد للبريق.",
+              doors: [0, 1, 2, 3].map(i => ({
+                label: `باب ${i + 1}`,
+                leak: leak && i === ans,
+                dimKnob: !leak && i === ans
+              })),
               answer: ans,
-              hint: leakMode ? "انظر إلى الشق السفلي." : "قارن بريق المقابض."
+              hint: leak ? "انظر للعتبة السفلية." : "قارن بريق المقابض."
             });
-          } else if (kind === 2) {
-            const set = uniqueNumSets[(era * 4 + lvl) % uniqueNumSets.length].slice();
-            const isOdd = (era + lvl) % 2 === 0;
-            const ans = isOdd ? set.findIndex(n => n % 2 !== 0) : set.findIndex(n => n % 2 === 0);
+          } else if (k === 2) {
+            const set = sets[(era * 4 + lvl) % sets.length].slice();
+            const odd = (era + lvl) % 2 === 0;
+            const ans = odd ? set.findIndex(n => n % 2 !== 0) : set.findIndex(n => n % 2 === 0);
             list.push({
               era,
-              type: `${eraName} • منطق الأرقام`,
+              type: `${ERAS[era].name} • منطق الأرقام`,
               title: `الليفل ${lvl + 1}`,
-              riddle: isOdd
-                ? "اختر الباب الذي يحمل العدد الفردي الوحيد بين هذه النقوش."
-                : "اختر الباب الذي يحمل العدد الزوجي الوحيد بين هذه النقوش.",
-              doors: set.map(n => ({ symbol: String(n), rivets: 2 })),
+              riddle: odd ? "اختر الباب الذي يحمل العدد الفردي الوحيد." : "اختر الباب الذي يحمل العدد الزوجي الوحيد.",
+              doors: set.map(n => ({ label: String(n) })),
               answer: ans >= 0 ? ans : 0,
-              hint: "افحص فردية وزوجية الأرقام المنقوشة."
+              hint: "افحص فردية وزوجية الأرقام."
             });
-          } else if (kind === 3) {
-            const ans = (lvl + era * 3) % 4;
+          } else if (k === 3) {
+            const ans = (lvl + era) % 4;
             const doors = [0, 1, 2, 3].map(i => ({
-              plaque: i === ans ? "المخرج هنا." : `المخرج ليس في الباب ${i + 1}.`,
-              rivets: 4
+              label: i === ans ? "المخرج هنا" : `ليس في ${i + 1}`
             }));
-            doors[(ans + 1) % 4].plaque = `المخرج ليس في الباب ${ans + 1}.`;
+            doors[(ans + 1) % 4].label = `ليس في ${ans + 1}`;
             list.push({
               era,
-              type: `${eraName} • استبعاد وتناقض`,
+              type: `${ERAS[era].name} • استبعاد`,
               title: `الليفل ${lvl + 1}`,
-              riddle: "لوحة واحدة فقط صادقة وتدل على المخرج المباشر. أي باب تفتح؟",
+              riddle: "اختر الباب الذي يحمل العبارة المباشرة للمخرج.",
               doors,
               answer: ans,
-              hint: "ابحث عن العبارة الإيجابية المباشرة."
-            });
-          } else if (kind === 4) {
-            const s = seqs[(era * 2 + lvl) % seqs.length];
-            const offset = era * 3 + lvl + 1;
-            const vals = [s.ans, String(Number(s.ans) + offset), String(Number(s.ans) - offset), String(Number(s.ans) + offset * 2)];
-            const ans = idx % 4;
-            const rotated = vals.slice(ans).concat(vals.slice(0, ans));
-            list.push({
-              era,
-              type: `${eraName} • نمط المخطوطة`,
-              title: `الليفل ${lvl + 1}`,
-              riddle: "أكمل التسلسل المنقوش باختيار الباب الصحيح:",
-              pattern: s.p,
-              doors: rotated.map(v => ({ symbol: v, rivets: 3 })),
-              answer: 0,
-              hint: s.hint
+              hint: "ابحث عن «المخرج هنا»."
             });
           } else {
-            const ans = (era + lvl) % 4;
-            const doors = [0, 1, 2, 3].map(i => ({
-              rivets: i === ans ? 5 : 4,
-              dimKnob: i === ans,
-              leak: i === ans,
-              meta: `مسامير ${i === ans ? 5 : 4}`
-            }));
+            const s = seqs[(era + lvl) % seqs.length];
+            const step = era + lvl + 2;
+            const vals = [s.ans, String(Number(s.ans) + step), String(Number(s.ans) - step), String(Number(s.ans) + step * 2)];
+            const ans = idx % 4;
+            const rot = vals.slice(ans).concat(vals.slice(0, ans));
             list.push({
               era,
-              type: `${eraName} • الاختبار المزدوج`,
+              type: `${ERAS[era].name} • نمط`,
               title: `الليفل ${lvl + 1}`,
-              riddle: "المخرج يجمع بين: مسامير فردية، مقبض باهت، وشق ضوئي سفلي.",
-              doors,
-              answer: ans,
-              hint: "تحقّق من الشروط الثلاثة معاً."
+              riddle: "أكمل التسلسل باختيار الباب الصحيح:",
+              pattern: s.p,
+              doors: rot.map(v => ({ label: v })),
+              answer: 0,
+              hint: s.hint
             });
           }
         }
@@ -682,172 +459,44 @@
       return list;
     }
 
-    function hashString(str) {
+    function hashSig(st) {
+      const raw = `${st.era}|${st.riddle}|${st.doors.map(d => d.label + (d.handleMode || "")).join(",")}`;
       let h = 2166136261;
-      for (let i = 0; i < str.length; i++) {
-        h ^= str.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
+      for (let i = 0; i < raw.length; i++) { h ^= raw.charCodeAt(i); h = Math.imul(h, 16777619); }
       return (h >>> 0).toString(36);
     }
 
-    function recordSeen(stage) {
-      const sig = `${stage.era}|${stage.type}|${stage.riddle}|${stage.doors.map(d => d.symbol || d.plaque || d.handleMode || d.rivets).join(",")}`;
-      seenHashes.add(hashString(sig));
-      if (seenHashes.size > 500) seenHashes = new Set(Array.from(seenHashes).slice(-350));
-      try { localStorage.setItem(SEEN_KEY, JSON.stringify(Array.from(seenHashes))); } catch (_) {}
-    }
-
-    function getStageForIndex(idx) {
-      if (idx < CURATED_72.length) {
-        const st = CURATED_72[idx];
-        recordSeen(st);
-        return st;
-      }
-      const era = idx % 6;
-      const base = 150 + idx * 19;
-      const nums = [base, base + 23, base + 47, base + 83];
-      const st = {
-        era,
-        type: `${ERAS[era].name} • تحدٍ لا نهائي`,
-        title: `الليفل ${(idx % 12) + 1} (ممتد)`,
-        riddle: "اختر الباب الذي يحمل العدد الأكبر من بين هذه النقوش.",
-        doors: nums.map(n => ({ symbol: String(n), rivets: 3 + (idx % 3) })),
-        answer: 3,
-        hint: "قارن القيمة العددية في كل باب."
-      };
-      recordSeen(st);
+    function getStage(idx) {
+      const st = idx < CURATED_72.length
+        ? CURATED_72[idx]
+        : {
+            era: idx % 6,
+            type: `${ERAS[idx % 6].name} • لا نهائي`,
+            title: `الليفل ${(idx % 12) + 1}`,
+            riddle: "اختر الباب الذي يحمل العدد الأكبر.",
+            doors: [120 + idx * 11, 145 + idx * 13, 170 + idx * 17, 210 + idx * 23].map(n => ({ label: String(n) })),
+            answer: 3,
+            hint: "قارن القيمة الأكبر."
+          };
+      seenHashes.add(hashSig(st));
+      try { localStorage.setItem(SEEN_KEY, JSON.stringify(Array.from(seenHashes).slice(-400))); } catch (_) {}
       return st;
     }
 
-    // Canvas 2D Layered Architectural Door Renderer
-    function drawDoorOnCanvas(canvas, eraObj, doorData) {
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      const rect = canvas.getBoundingClientRect();
-      const w = Math.max(160, Math.floor(rect.width || 220));
-      const h = Math.max(280, Math.floor(rect.height || 336));
-      canvas.width = w * dpr;
-      canvas.height = h * dpr;
-
-      const ctx = canvas.getContext("2d");
-      ctx.save();
-      ctx.scale(dpr, dpr);
-
-      // Base surface (external image if available, otherwise rich procedural stone/wood)
-      const ext = externalDoorImages[eraObj.theme];
-      if (ext) {
-        ctx.drawImage(ext, 0, 0, w, h);
-      } else {
-        const grad = ctx.createLinearGradient(0, 0, w, h);
-        grad.addColorStop(0, eraObj.top);
-        grad.addColorStop(0.55, "#161a24");
-        grad.addColorStop(1, eraObj.bot);
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, w, h);
-
-        // Procedural grain & masonry micro-texture
-        ctx.strokeStyle = "rgba(255,255,255,0.04)";
-        ctx.lineWidth = 1;
-        for (let y = 18; y < h; y += 16) {
-          ctx.beginPath();
-          ctx.moveTo(0, y);
-          ctx.lineTo(w, y);
-          ctx.stroke();
-        }
-        for (let i = 0; i < 180; i++) {
-          const rx = ((i * 73) % w);
-          const ry = ((i * 137) % h);
-          ctx.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.18)";
-          ctx.fillRect(rx, ry, 2, 2);
-        }
-      }
-
-      // Vignette lighting
-      const vig = ctx.createRadialGradient(w * 0.5, h * 0.35, w * 0.1, w * 0.5, h * 0.5, h * 0.72);
-      vig.addColorStop(0, "rgba(0,0,0,0)");
-      vig.addColorStop(1, "rgba(0,0,0,0.62)");
-      ctx.fillStyle = vig;
-      ctx.fillRect(0, 0, w, h);
-
-      // Architectural border & era motif
-      ctx.strokeStyle = eraObj.trim;
-      ctx.lineWidth = 2;
-      ctx.strokeRect(9, 9, w - 18, h - 18);
-
-      ctx.beginPath();
-      if (eraObj.theme === "greek") {
-        ctx.moveTo(16, 62); ctx.lineTo(w / 2, 18); ctx.lineTo(w - 16, 62);
-      } else if (eraObj.theme === "ottoman") {
-        ctx.moveTo(18, 70); ctx.quadraticCurveTo(w / 2, 12, w - 18, 70);
-      } else if (eraObj.theme === "cosmic") {
-        ctx.arc(w / 2, 46, 20, 0, Math.PI * 2);
-      } else {
-        ctx.arc(w / 2, 68, w * 0.34, Math.PI, 0);
-      }
-      ctx.stroke();
-
-      // Rivets row
-      const rivets = Math.min(6, doorData.rivets || 3);
-      for (let i = 0; i < rivets; i++) {
-        const x = 32 + i * ((w - 64) / Math.max(1, rivets - 1));
-        ctx.beginPath();
-        ctx.arc(x, 32, 3.6, 0, Math.PI * 2);
-        ctx.fillStyle = eraObj.trim;
-        ctx.fill();
-      }
-
-      // Interactive handle (normal, reversed, fake, dim)
-      const mode = doorData.handleMode || "normal";
-      const hx = mode === "reversed" ? 34 : w - 34;
-      const hy = h - 54;
-      ctx.save();
-      if (mode === "fake") {
-        ctx.setLineDash([3, 3]);
-        ctx.strokeStyle = "#ff9f68";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(hx, hy, 9, 0, Math.PI * 2);
-        ctx.stroke();
-      } else {
-        ctx.fillStyle = doorData.dimKnob ? "#6b655c" : eraObj.trim;
-        ctx.shadowColor = doorData.dimKnob ? "transparent" : eraObj.glow;
-        ctx.shadowBlur = doorData.dimKnob ? 0 : 12;
-        ctx.beginPath();
-        ctx.arc(hx, hy, 9, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillRect(hx - 4, hy + 6, 8, 12);
-      }
-      ctx.restore();
-
-      // Bottom light leak cue
-      if (doorData.leak) {
-        const lg = ctx.createLinearGradient(0, h - 10, 0, h);
-        lg.addColorStop(0, "rgba(255, 232, 163, 0)");
-        lg.addColorStop(1, "rgba(255, 232, 163, 0.95)");
-        ctx.fillStyle = lg;
-        ctx.fillRect(w * 0.16, h - 10, w * 0.68, 10);
-      }
-
-      ctx.restore();
-    }
-
-    // Classic Web Audio + Applause + Arena Bell
+    // Audio
     function playNote(freq, dur, type = "triangle", delay = 0, vol = 0.07) {
       if (muted) return;
       try {
         audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-        const start = audioCtx.currentTime + delay;
+        const t = audioCtx.currentTime + delay;
         const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, start);
-        gain.gain.setValueAtTime(0.0001, start);
-        gain.gain.exponentialRampToValueAtTime(vol, start + 0.015);
-        gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(start);
-        osc.stop(start + dur + 0.02);
+        const g = audioCtx.createGain();
+        osc.type = type; osc.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(t); osc.stop(t + dur + 0.02);
       } catch (_) {}
     }
 
@@ -855,312 +504,288 @@
       if (muted) return;
       try {
         audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-        const sr = audioCtx.sampleRate;
-        const len = Math.floor(sr * duration);
-        const buf = audioCtx.createBuffer(1, len, sr);
-        const ch = buf.getChannelData(0);
+        const sr = audioCtx.sampleRate, len = Math.floor(sr * duration);
+        const buf = audioCtx.createBuffer(1, len, sr), ch = buf.getChannelData(0);
         for (let i = 0; i < len; i++) {
           const t = i / sr;
-          const pulse = Math.pow(Math.max(0, Math.sin(t * 60) * Math.sin(t * 25)), 2.2);
-          const env = Math.sin(Math.min(1, t / duration) * Math.PI);
-          ch[i] = (Math.random() * 2 - 1) * (0.3 + 0.7 * pulse) * env;
+          const p = Math.pow(Math.max(0, Math.sin(t * 60) * Math.sin(t * 25)), 2.2);
+          ch[i] = (Math.random() * 2 - 1) * (0.3 + 0.7 * p) * Math.sin(Math.min(1, t / duration) * Math.PI);
         }
-        const src = audioCtx.createBufferSource();
-        src.buffer = buf;
-        const filter = audioCtx.createBiquadFilter();
-        filter.type = "bandpass";
-        filter.frequency.value = 1900;
-        const gain = audioCtx.createGain();
-        gain.gain.value = 0.22;
-        src.connect(filter);
-        filter.connect(gain);
-        gain.connect(audioCtx.destination);
+        const src = audioCtx.createBufferSource(); src.buffer = buf;
+        const f = audioCtx.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 1900;
+        const g = audioCtx.createGain(); g.gain.value = 0.22;
+        src.connect(f); f.connect(g); g.connect(audioCtx.destination);
         src.start(audioCtx.currentTime + delay);
       } catch (_) {}
     }
 
-    function sfxIntro() {
-      playNote(220, 0.45, "sine", 0, 0.05);
-      playNote(277.18, 0.45, "triangle", 0.22, 0.05);
-      playNote(329.63, 0.55, "sine", 0.44, 0.05);
-      playNote(440, 0.85, "triangle", 0.72, 0.06);
-    }
-    function sfxStart() {
-      playNote(392, 0.16, "triangle", 0, 0.08);
-      playNote(523.25, 0.2, "triangle", 0.13, 0.08);
-      playNote(659.25, 0.32, "sine", 0.26, 0.08);
-    }
+    function sfxIntro() { playNote(220, 0.45, "sine", 0, 0.05); playNote(329.63, 0.55, "sine", 0.35, 0.05); playNote(440, 0.8, "triangle", 0.7, 0.06); }
+    function sfxStart() { playNote(392, 0.16, "triangle", 0, 0.08); playNote(523.25, 0.2, "triangle", 0.13, 0.08); playNote(659.25, 0.3, "sine", 0.26, 0.08); }
     function sfxStep() { playNote(230, 0.07, "sine", 0, 0.045); }
-    function sfxWinDoor() {
+    function sfxWin() {
       playApplause(0.05, 1.0);
       playNote(523.25, 0.18, "triangle", 0.04, 0.08);
-      playNote(659.25, 0.22, "triangle", 0.14, 0.08);
-      playNote(783.99, 0.34, "triangle", 0.24, 0.09);
-      playNote(1760, 0.45, "sine", 0.26, 0.08);
-      playNote(1760, 0.55, "sine", 0.54, 0.085);
+      playNote(783.99, 0.34, "triangle", 0.2, 0.09);
+      playNote(1760, 0.5, "sine", 0.28, 0.085);
+      playNote(1760, 0.55, "sine", 0.56, 0.085);
     }
-    function sfxLoseDoor() {
-      playNote(246.94, 0.2, "sawtooth", 0, 0.055);
-      playNote(207.65, 0.22, "sawtooth", 0.18, 0.055);
-      playNote(164.81, 0.38, "sawtooth", 0.36, 0.06);
-    }
+    function sfxLose() { playNote(246.94, 0.2, "sawtooth", 0, 0.055); playNote(164.81, 0.38, "sawtooth", 0.24, 0.06); }
 
-    function renderEraStrip(activeEraId) {
-      const strip = document.getElementById("eraStrip");
-      strip.innerHTML = ERAS.map(e =>
-        `<span class="era-chip ${e.id === activeEraId ? "active" : ""}">${e.id + 1}. ${e.name}</span>`
-      ).join("");
+    function build3DDoors(stage) {
+      doorsGroup.clear();
+      doorMeshes = [];
+      const era = ERAS[stage.era % ERAS.length];
+      backWall.material.color.setHex(era.wall);
+      pointGold.color.setHex(era.light);
+
+      const count = stage.doors.length;
+      const spacing = 2.05;
+      const startX = -((count - 1) * spacing) / 2;
+
+      stage.doors.forEach((d, idx) => {
+        const doorPivot = new THREE.Group();
+        doorPivot.position.set(startX + idx * spacing, 0, 0);
+
+        // Stone arch frame
+        const frameMat = new THREE.MeshStandardMaterial({ color: 0x1b2130, roughness: 0.6, metalness: 0.35 });
+        const leftCol = new THREE.Mesh(new THREE.BoxGeometry(0.18, 3.1, 0.35), frameMat);
+        leftCol.position.set(-0.78, 1.55, 0.05);
+        const rightCol = new THREE.Mesh(new THREE.BoxGeometry(0.18, 3.1, 0.35), frameMat);
+        rightCol.position.set(0.78, 1.55, 0.05);
+        const lintel = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.26, 0.4), frameMat);
+        lintel.position.set(0, 3.15, 0.06);
+        doorPivot.add(leftCol, rightCol, lintel);
+
+        // Hinged door leaf
+        const hinge = new THREE.Group();
+        hinge.position.set(-0.68, 0, 0.06);
+
+        const leafMat = new THREE.MeshStandardMaterial({ color: era.door, roughness: 0.55, metalness: 0.25 });
+        const leaf = new THREE.Mesh(new THREE.BoxGeometry(1.36, 2.95, 0.14), leafMat);
+        leaf.position.set(0.68, 1.48, 0);
+        leaf.userData.doorIndex = idx;
+
+        // Trim inlay
+        const trimMat = new THREE.MeshStandardMaterial({ color: era.trim, metalness: 0.75, roughness: 0.25 });
+        const trim = new THREE.Mesh(new THREE.BoxGeometry(1.12, 2.55, 0.16), trimMat);
+        trim.position.set(0.68, 1.48, 0.01);
+        const innerCut = new THREE.Mesh(new THREE.BoxGeometry(1.02, 2.45, 0.17), leafMat);
+        innerCut.position.set(0.68, 1.48, 0.012);
+
+        // Handle (normal / reversed / fake / dim)
+        const mode = d.handleMode || "normal";
+        const knobColor = d.dimKnob ? 0x5c574f : (mode === "fake" ? 0xff9f68 : era.trim);
+        const knob = new THREE.Mesh(
+          new THREE.SphereGeometry(0.09, 16, 16),
+          new THREE.MeshStandardMaterial({ color: knobColor, metalness: d.dimKnob ? 0.1 : 0.85, roughness: 0.25, wireframe: mode === "fake" })
+        );
+        const knobX = mode === "reversed" ? 0.22 : 1.14;
+        knob.position.set(knobX, 1.25, 0.12);
+
+        hinge.add(leaf, trim, innerCut, knob);
+
+        // Bottom light leak
+        if (d.leak) {
+          const leak = new THREE.Mesh(
+            new THREE.BoxGeometry(1.15, 0.05, 0.18),
+            new THREE.MeshBasicMaterial({ color: 0xffe69e })
+          );
+          leak.position.set(0, 0.03, 0.08);
+          doorPivot.add(leak);
+        }
+
+        doorPivot.add(hinge);
+        doorsGroup.add(doorPivot);
+        doorMeshes.push({ mesh: leaf, hinge, pivot: doorPivot, targetAngle: 0, shake: 0 });
+      });
     }
 
     function updateHUD() {
       const eraIdx = currentStage ? currentStage.era : Math.floor(globalIndex / 12) % 6;
-      const lvlInEra = (globalIndex % 12) + 1;
+      const lvl = (globalIndex % 12) + 1;
       document.getElementById("hudEra").textContent = `${eraIdx + 1}/6`;
-      document.getElementById("hudLevel").textContent = `${lvlInEra}/12`;
+      document.getElementById("hudLevel").textContent = `${lvl}/12`;
       document.getElementById("hudScore").textContent = String(score);
       document.getElementById("hudBest").textContent = String(bestScore);
       document.getElementById("hudBalance").textContent = String(balance);
       document.getElementById("hudHearts").textContent = "❤️".repeat(Math.max(0, lives)) + "🖤".repeat(Math.max(0, 3 - lives));
-      document.getElementById("progressFill").style.width = `${(lvlInEra / 12) * 100}%`;
-
       const labels = ["استهلالي", "متصاعد", "حذر", "صارم", "مخطوطة", "كابوسي"];
-      const tier = labels[Math.min(labels.length - 1, difficulty - 1)];
-      document.getElementById("difficultyLabel").textContent = `الصعوبة: ${difficulty} (${tier})`;
+      document.getElementById("diffLabel").textContent = `الصعوبة: ${difficulty} (${labels[Math.min(labels.length - 1, difficulty - 1)]})`;
     }
 
     function setStatus(msg, kind = "info") {
-      const bar = document.getElementById("statusBar");
-      bar.textContent = msg;
-      bar.className = `status-bar ${kind}`;
+      const el = document.getElementById("statusBar");
+      el.textContent = msg;
+      el.className = `status ${kind}`;
     }
 
     function renderStage() {
       locked = false;
       const s = currentStage;
-      const eraObj = ERAS[s.era % ERAS.length];
-      renderEraStrip(eraObj.id);
+      const era = ERAS[s.era % ERAS.length];
       updateHUD();
-
-      document.getElementById("eraSubtitle").textContent = eraObj.title;
+      document.getElementById("eraSubtitle").textContent = era.title;
       document.getElementById("stageCategory").textContent = s.type;
       document.getElementById("stageTitle").textContent = `${s.title} • سؤال ${globalIndex + 1}`;
       document.getElementById("riddleText").textContent = s.riddle;
 
-      const patternStrip = document.getElementById("patternStrip");
+      const strip = document.getElementById("patternStrip");
       if (s.pattern) {
-        patternStrip.style.display = "flex";
-        patternStrip.innerHTML = s.pattern.map(x => `<span>${x}</span>`).join('<span style="opacity:.4">→</span>');
+        strip.style.display = "flex";
+        strip.innerHTML = s.pattern.map(x => `<span>${x}</span>`).join('<span style="opacity:.4">→</span>');
       } else {
-        patternStrip.style.display = "none";
+        strip.style.display = "none";
       }
 
-      const corridor = document.getElementById("corridor");
-      corridor.innerHTML = "";
+      build3DDoors(s);
 
+      const bar = document.getElementById("doorButtonsBar");
+      bar.innerHTML = "";
       s.doors.forEach((d, idx) => {
-        const frame = document.createElement("div");
-        frame.className = "door-frame";
-
-        const voidEl = document.createElement("div");
-        voidEl.className = "door-void";
-        voidEl.innerHTML = `<div style="font-size:1.8rem;">✦</div><div>مخرج مفتوح</div>`;
-
-        const leaf = document.createElement("button");
-        leaf.type = "button";
-        leaf.className = "door-leaf";
-
-        const canvas = document.createElement("canvas");
-        canvas.className = "door-canvas";
-
-        const centerClass = d.plaque ? "door-center-box" : "door-center-box symbol";
-        const centerText = d.plaque || d.symbol || "◈";
-
-        const overlay = document.createElement("div");
-        overlay.className = "door-overlay-content";
-        overlay.innerHTML = `
-          <span class="door-badge">باب ${idx + 1}</span>
-          <div class="${centerClass}">${centerText}</div>
-          <span class="door-meta-row">${d.meta || `مسامير ${d.rivets || 3}`}</span>
-        `;
-
-        leaf.addEventListener("click", () => handlePick(idx, frame));
-        leaf.append(canvas, overlay);
-        frame.append(voidEl, leaf);
-        corridor.appendChild(frame);
-
-        requestAnimationFrame(() => drawDoorOnCanvas(canvas, eraObj, d));
+        const b = document.createElement("button");
+        b.className = "door-pick-btn";
+        b.textContent = `باب ${idx + 1}: ${d.label}`;
+        b.addEventListener("click", () => handlePick(idx));
+        bar.appendChild(b);
       });
     }
 
     function loadStage() {
-      currentStage = getStageForIndex(globalIndex);
+      currentStage = getStage(globalIndex);
       renderStage();
     }
 
-    function showOutOfLivesModal() {
-      const endOverlay = document.getElementById("endOverlay");
+    function showOutOfLives() {
+      const ov = document.getElementById("endOverlay");
       const actions = document.getElementById("endActions");
-      document.getElementById("endIcon").textContent = "💔";
-      document.getElementById("endTitle").textContent = "نفدت المحاولات";
       document.getElementById("endDesc").innerHTML =
-        `رصيدك: <strong>${balance}</strong> • الصعوبة: <strong>${difficulty}</strong>.<br>` +
-        `اشحن 3 قلوب (10 رصيد) للمواصلة، أو ابدأ جولة جديدة متغيرة وأصعب.`;
-
+        `رصيدك: <strong>${balance}</strong> • الصعوبة: <strong>${difficulty}</strong>.<br>اشحن 3 قلوب (10 رصيد) أو ابدأ جولة جديدة متغيرة وأصعب.`;
       actions.innerHTML = "";
 
-      const topupBtn = document.createElement("button");
-      topupBtn.className = "btn btn-primary";
-      topupBtn.textContent = "❤️ شحن 3 قلوب (10 رصيد)";
-      topupBtn.addEventListener("click", () => {
+      const topup = document.createElement("button");
+      topup.className = "btn btn-gold";
+      topup.textContent = "❤️ شحن 3 قلوب (10 رصيد)";
+      topup.onclick = () => {
         if (balance >= 10) {
-          balance -= 10;
-          localStorage.setItem("doors_wallet_balance", String(balance));
-          lives = 3;
-          locked = false;
-          endOverlay.classList.add("hidden");
-          sfxStart();
-          updateHUD();
-          setStatus("تم شحن 3 قلوب! أكمل الرحلة.", "ok");
-        } else {
-          setStatus("رصيدك غير كافٍ.", "err");
-        }
-      });
+          balance -= 10; localStorage.setItem("doors_wallet_balance", String(balance));
+          lives = 3; locked = false; ov.classList.add("hidden"); sfxStart(); updateHUD();
+          setStatus("تم شحن 3 قلوب!", "ok");
+        } else setStatus("رصيدك غير كافٍ.", "err");
+      };
 
-      const bonusBtn = document.createElement("button");
-      bonusBtn.className = "btn";
-      bonusBtn.disabled = bonus20Used;
-      bonusBtn.textContent = bonus20Used ? "🔒 تم استخدام شحن (+20)" : "💳 شحن رصيد (+20) — مرة واحدة";
-      bonusBtn.addEventListener("click", () => {
+      const bonus = document.createElement("button");
+      bonus.className = "btn";
+      bonus.disabled = bonus20Used;
+      bonus.textContent = bonus20Used ? "🔒 تم استخدام شحن (+20)" : "💳 شحن رصيد (+20) — مرة واحدة";
+      bonus.onclick = () => {
         if (bonus20Used) return;
-        balance += 20;
-        bonus20Used = true;
+        balance += 20; bonus20Used = true;
         localStorage.setItem("doors_wallet_balance", String(balance));
         localStorage.setItem(BONUS_USED_KEY, "1");
-        sfxWinDoor();
-        updateHUD();
-        showOutOfLivesModal();
-      });
+        sfxWin(); updateHUD(); showOutOfLives();
+      };
 
-      const harderBtn = document.createElement("button");
-      harderBtn.className = "btn btn-install";
-      harderBtn.textContent = "⚡ جولة متغيرة وأصعب";
-      harderBtn.addEventListener("click", () => {
-        difficulty += 1;
-        lives = 3;
-        globalIndex += 1;
-        endOverlay.classList.add("hidden");
-        sfxStart();
-        loadStage();
-        setStatus(`بدأت جولة أصعب (مستوى ${difficulty}) بدون تكرار.`, "info");
-      });
+      const harder = document.createElement("button");
+      harder.className = "btn btn-cyan";
+      harder.textContent = "⚡ جولة متغيرة وأصعب";
+      harder.onclick = () => {
+        difficulty += 1; lives = 3; globalIndex += 1;
+        ov.classList.add("hidden"); sfxStart(); loadStage();
+      };
 
-      actions.append(topupBtn, bonusBtn, harderBtn);
-      endOverlay.classList.remove("hidden");
+      actions.append(topup, bonus, harder);
+      ov.classList.remove("hidden");
     }
 
-    function handlePick(idx, frame) {
+    function handlePick(idx) {
       if (locked) return;
       sfxStep();
       const s = currentStage;
+      const item = doorMeshes[idx];
 
       if (idx === s.answer) {
         locked = true;
-        frame.classList.add("open");
+        if (item) item.targetAngle = -1.65;
         score += 100 + (difficulty - 1) * 25;
-        if (score > bestScore) {
-          bestScore = score;
-          localStorage.setItem("doors_logic_best", String(bestScore));
-        }
-        sfxWinDoor();
+        if (score > bestScore) { bestScore = score; localStorage.setItem("doors_logic_best", String(bestScore)); }
+        sfxWin();
         setStatus(`أحسنت! فُتح الباب ${idx + 1}.`, "ok");
         globalIndex += 1;
         updateHUD();
-        setTimeout(loadStage, 1050);
+        setTimeout(loadStage, 1150);
       } else {
-        lives -= 1;
-        difficulty += 1;
-        score = Math.max(0, score - 25);
-        sfxLoseDoor();
-        frame.classList.remove("wrong");
-        void frame.offsetWidth;
-        frame.classList.add("wrong");
+        lives -= 1; difficulty += 1; score = Math.max(0, score - 25);
+        if (item) item.shake = 1.0;
+        sfxLose();
         setStatus(`الباب ${idx + 1} مغلق! ارتفعت الصعوبة إلى ${difficulty}.`, "err");
         updateHUD();
+        if (lives <= 0) { locked = true; setTimeout(showOutOfLives, 750); }
+        else { globalIndex += 1; setTimeout(loadStage, 1000); }
+      }
+    }
 
-        if (lives <= 0) {
-          locked = true;
-          setTimeout(showOutOfLivesModal, 700);
-        } else {
-          globalIndex += 1;
-          setTimeout(loadStage, 950);
+    canvas.addEventListener("pointerdown", (e) => {
+      const r = canvas.getBoundingClientRect();
+      pointer.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+      pointer.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(doorMeshes.map(x => x.mesh), false);
+      if (hits.length) handlePick(hits[0].object.userData.doorIndex);
+    });
+
+    // Animation loop
+    function animate() {
+      requestAnimationFrame(animate);
+      for (const d of doorMeshes) {
+        d.hinge.rotation.y += (d.targetAngle - d.hinge.rotation.y) * 0.12;
+        if (d.shake > 0.01) {
+          d.pivot.position.x += Math.sin(performance.now() * 0.06) * d.shake * 0.06;
+          d.shake *= 0.86;
         }
       }
+      renderer.render(scene, camera);
     }
+    animate();
 
-    async function triggerInstall() {
-      if (deferredPrompt) {
-        deferredPrompt.prompt();
-        await deferredPrompt.userChoice;
-        deferredPrompt = null;
-        return;
-      }
+    // PWA Install
+    async function installApp() {
+      if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; return; }
       const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-      setStatus(
-        isIOS
-          ? "على iPhone/iPad: اضغط المشاركة (Share) ثم «إضافة إلى الشاشة الرئيسية»."
-          : "للتثبيت: افتح قائمة المتصفح (⋮) واختر «تثبيت التطبيق».",
-        "info"
-      );
+      setStatus(isIOS ? "على iPhone/iPad: اضغط المشاركة ثم «إضافة إلى الشاشة الرئيسية»." : "افتح قائمة المتصفح (⋮) واختر «تثبيت التطبيق».", "info");
     }
+    window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredPrompt = e; });
+    document.getElementById("installBtn").onclick = installApp;
+    document.getElementById("modalInstallBtn").onclick = installApp;
 
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-    });
+    document.getElementById("startBtn").onclick = () => {
+      const ov = document.getElementById("startOverlay");
+      ov.classList.add("fading"); sfxStart(); loadStage();
+      setTimeout(() => ov.classList.add("hidden"), 500);
+    };
 
-    document.getElementById("installBtn").addEventListener("click", triggerInstall);
-    document.getElementById("modalInstallBtn").addEventListener("click", triggerInstall);
-
-    document.getElementById("startBtn").addEventListener("click", () => {
-      const overlay = document.getElementById("startOverlay");
-      overlay.classList.add("fading");
-      sfxStart();
-      loadStage();
-      setTimeout(() => overlay.classList.add("hidden"), 550);
-    });
-
-    document.getElementById("hintBtn").addEventListener("click", () => {
+    document.getElementById("hintBtn").onclick = () => {
       if (!currentStage) return;
-      score = Math.max(0, score - 20);
-      updateHUD();
+      score = Math.max(0, score - 20); updateHUD();
       setStatus(`تلميح: ${currentStage.hint}`, "info");
-    });
+    };
 
-    document.getElementById("muteBtn").addEventListener("click", (e) => {
+    document.getElementById("muteBtn").onclick = (e) => {
       muted = !muted;
       e.currentTarget.textContent = muted ? "🔇 الصوت: مكتوم" : "🔊 الصوت: مفعّل";
-    });
+    };
 
     if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
-      });
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
     }
 
     window.addEventListener("load", () => {
-      const bar = document.getElementById("introBar");
-      const btn = document.getElementById("startBtn");
-      const status = document.getElementById("introStatus");
-      requestAnimationFrame(() => { bar.style.width = "100%"; });
+      requestAnimationFrame(() => { document.getElementById("introBar").style.width = "100%"; });
       setTimeout(() => {
-        btn.disabled = false;
-        status.textContent = "المخطوطة جاهزة. اختر «ابدأ الرحلة».";
+        document.getElementById("startBtn").disabled = false;
+        document.getElementById("introStatus").textContent = "الممر ثلاثي الأبعاد جاهز.";
       }, 3000);
     });
-
-    window.addEventListener("pointerdown", () => {
-      if (!audioCtx) sfxIntro();
-    }, { once: true });
+    window.addEventListener("pointerdown", () => { if (!audioCtx) sfxIntro(); }, { once: true });
   </script>
 </body>
 </html>
