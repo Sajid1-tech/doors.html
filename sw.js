@@ -1,4 +1,4 @@
-const CACHE_NAME = "doors-cache-v6";
+const CACHE_NAME = "doors-cache-v7";
 const ASSETS = ["./", "./index.html", "./manifest.json"];
 
 self.addEventListener("install", (event) => {
