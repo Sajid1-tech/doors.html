@@ -133,34 +133,16 @@
     .stage-3d-wrap {
       position: relative;
       width: 100%;
-      height: 360px;
+      height: 540px;
       border-radius: 20px;
       overflow: hidden;
       border: 1px solid rgba(229, 178, 98, 0.28);
       background: #04060b;
     }
-    #threeCanvas { width: 100%; height: 100%; display: block; }
-
-    .door-buttons-bar {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(130px, 1fr));
-      gap: 8px;
+    @media (min-width: 768px) {
+      .stage-3d-wrap { height: 500px; }
     }
-    @media (min-width: 720px) {
-      .door-buttons-bar { grid-template-columns: repeat(4, minmax(130px, 1fr)); }
-    }
-    .door-pick-btn {
-      font-family: var(--font-ar);
-      background: rgba(9, 13, 23, 0.92);
-      color: var(--gold-bright);
-      border: 1px solid rgba(229, 178, 98, 0.5);
-      border-radius: 12px;
-      padding: 9px 12px;
-      font-size: 1rem;
-      cursor: pointer;
-      line-height: 1.35;
-    }
-    .door-pick-btn:hover { background: rgba(229, 178, 98, 0.22); }
+    #threeCanvas { width: 100%; height: 100%; display: block; cursor: pointer; }
 
     .status {
       padding: 11px 16px;
@@ -265,9 +247,7 @@
       <canvas id="threeCanvas"></canvas>
     </div>
 
-    <div class="door-buttons-bar" id="doorButtonsBar"></div>
-
-    <div class="status info" id="statusBar">اختر الباب من الممر ثلاثي الأبعاد أو من الأزرار بالأسفل.</div>
+    <div class="status info" id="statusBar">اضغط مباشرة على الباب المناسب في الممر ثلاثي الأبعاد لفتحه.</div>
   </div>
 
   <script type="module">
@@ -282,7 +262,7 @@
       { id: 5, name: "الكوني", title: "العصر السادس: العتبة الكونية", wall: 0x1c1230, door: 0x452b73, trim: 0xeab8ff, light: 0xf3d4ff }
     ];
 
-    const SEEN_KEY = "doors_3d_seen_v3";
+    const SEEN_KEY = "doors_3d_seen_v4";
     const BONUS_USED_KEY = "doors_bonus20_used_v1";
 
     let globalIndex = 0;
@@ -305,15 +285,15 @@
     renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x05070c, 0.032);
+    scene.fog = new THREE.FogExp2(0x05070c, 0.036);
 
-    const camera = new THREE.PerspectiveCamera(46, 16 / 9, 0.1, 80);
+    const camera = new THREE.PerspectiveCamera(44, 16 / 9, 0.1, 80);
 
-    const ambient = new THREE.AmbientLight(0xffffff, 0.72);
-    const pointGold = new THREE.PointLight(0xffd28a, 24, 30);
-    pointGold.position.set(0, 4.6, 4.2);
-    const rimLight = new THREE.DirectionalLight(0x88b4ff, 1.0);
-    rimLight.position.set(-4, 5, 5);
+    const ambient = new THREE.AmbientLight(0xffffff, 0.78);
+    const pointGold = new THREE.PointLight(0xffd28a, 28, 32);
+    pointGold.position.set(0, 5.2, 4.8);
+    const rimLight = new THREE.DirectionalLight(0x88b4ff, 1.1);
+    rimLight.position.set(-4, 6, 5);
     scene.add(ambient, pointGold, rimLight);
 
     const doorsGroup = new THREE.Group();
@@ -321,38 +301,37 @@
     let doorMeshes = [];
 
     const floor = new THREE.Mesh(
-      new THREE.PlaneGeometry(40, 22),
+      new THREE.PlaneGeometry(46, 24),
       new THREE.MeshStandardMaterial({ color: 0x0d1018, roughness: 0.75, metalness: 0.2 })
     );
     floor.rotation.x = -Math.PI / 2;
     scene.add(floor);
 
     const backWall = new THREE.Mesh(
-      new THREE.BoxGeometry(40, 9, 0.5),
+      new THREE.BoxGeometry(46, 12, 0.5),
       new THREE.MeshStandardMaterial({ color: 0x1b1510, roughness: 0.9 })
     );
-    backWall.position.set(0, 4.5, -0.65);
+    backWall.position.set(0, 6, -0.7);
     scene.add(backWall);
 
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
 
-    function fitCameraToDoors(count = 4) {
+    function fitCameraToDoors(count = 4, spacing = 2.45) {
       const wrap = canvas.parentElement;
       const w = wrap.clientWidth || 800;
-      const h = wrap.clientHeight || 360;
+      const h = wrap.clientHeight || 500;
       renderer.setSize(w, h, false);
       camera.aspect = w / Math.max(1, h);
 
-      const spacing = 2.35;
-      const totalWidth = Math.max(4, count) * spacing;
+      const totalWidth = (Math.max(1, count) - 1) * spacing + 2.25;
       const vFov = THREE.MathUtils.degToRad(camera.fov);
       const hFov = 2 * Math.atan(Math.tan(vFov / 2) * camera.aspect);
-      const distByWidth = (totalWidth * 0.62) / Math.max(0.3, Math.tan(hFov / 2));
-      const dist = THREE.MathUtils.clamp(distByWidth, 10.5, 22.0);
+      const distByWidth = (totalWidth * 0.53) / Math.max(0.28, Math.tan(hFov / 2));
+      const dist = THREE.MathUtils.clamp(distByWidth, 6.2, 16.5);
 
-      camera.position.set(0, 1.8, dist);
-      camera.lookAt(0, 1.5, 0);
+      camera.position.set(0, 2.15, dist);
+      camera.lookAt(0, 1.95, 0);
       camera.updateProjectionMatrix();
     }
 
@@ -398,7 +377,7 @@
             list.push({
               era, type: `${ERAS[era].name} • خدعة المقبض`, title: `الليفل ${lvl + 1}`,
               riddle: lvl % 2 === 0 ? "أحد الأبواب مقبضه معكوس الاتجاه." : "أحد الأبواب مقبضه مزيف/مفقود.",
-              doors: [0, 1, 2, 3].map(i => ({ label: `باب ${i + 1}`, handleMode: i === ans ? (lvl % 2 === 0 ? "reversed" : "fake") : "normal" })),
+              doors: [0, 1, 2, 3].map(i => ({ label: "", handleMode: i === ans ? (lvl % 2 === 0 ? "reversed" : "fake") : "normal" })),
               answer: ans, hint: "راقب المقبض المعدني ثلاثي الأبعاد على كل باب."
             });
           } else if (k === 1) {
@@ -407,7 +386,7 @@
             list.push({
               era, type: `${ERAS[era].name} • ملاحظة 3D`, title: `الليفل ${lvl + 1}`,
               riddle: leak ? "يتسلل ضوء خافت من أسفل الباب الصحيح." : "المخرج مقبضه باهت فاقد للبريق.",
-              doors: [0, 1, 2, 3].map(i => ({ label: `باب ${i + 1}`, leak: leak && i === ans, dimKnob: !leak && i === ans })),
+              doors: [0, 1, 2, 3].map(i => ({ label: "", leak: leak && i === ans, dimKnob: !leak && i === ans })),
               answer: ans, hint: leak ? "انظر للعتبة السفلية." : "قارن بريق المقابض."
             });
           } else if (k === 2) {
@@ -466,28 +445,41 @@
       return st;
     }
 
-    function createPlaqueTexture(topLabel, mainText, trimHex) {
+    function createHeaderBadgeTexture(numLabel, trimHex) {
       const c = document.createElement("canvas");
-      c.width = 320;
-      c.height = 190;
+      c.width = 220;
+      c.height = 72;
       const ctx = c.getContext("2d");
+      ctx.fillStyle = "rgba(8, 12, 20, 0.9)";
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.strokeStyle = trimHex;
+      ctx.lineWidth = 4;
+      ctx.strokeRect(4, 4, c.width - 8, c.height - 8);
+      ctx.fillStyle = "#ffe3a6";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = "bold 34px Amiri, serif";
+      ctx.fillText(numLabel, c.width / 2, c.height / 2 + 2);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
 
+    function createValuePlaqueTexture(mainText, trimHex) {
+      const c = document.createElement("canvas");
+      c.width = 300;
+      c.height = 140;
+      const ctx = c.getContext("2d");
       ctx.fillStyle = "rgba(8, 12, 20, 0.92)";
       ctx.fillRect(0, 0, c.width, c.height);
-
       ctx.strokeStyle = trimHex;
-      ctx.lineWidth = 6;
-      ctx.strokeRect(8, 8, c.width - 16, c.height - 16);
-
-      ctx.fillStyle = "#e5b262";
-      ctx.textAlign = "center";
-      ctx.font = "bold 28px Amiri, serif";
-      ctx.fillText(topLabel, c.width / 2, 54);
-
+      ctx.lineWidth = 5;
+      ctx.strokeRect(5, 5, c.width - 10, c.height - 10);
       ctx.fillStyle = "#fff1cc";
-      ctx.font = "bold 54px Amiri, serif";
-      ctx.fillText(mainText, c.width / 2, 136);
-
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = mainText.length > 5 ? "bold 40px Amiri, serif" : "bold 66px Amiri, serif";
+      ctx.fillText(mainText, c.width / 2, c.height / 2 + 3);
       const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
       return tex;
@@ -548,7 +540,7 @@
       pointGold.color.setHex(era.light);
 
       const count = stage.doors.length;
-      const spacing = 2.35;
+      const spacing = 2.45;
       const startX = -((count - 1) * spacing) / 2;
       const trimHex = "#" + era.trim.toString(16).padStart(6, "0");
 
@@ -557,58 +549,79 @@
         const baseX = startX + idx * spacing;
         doorPivot.position.set(baseX, 0, 0);
 
-        const frameMat = new THREE.MeshStandardMaterial({ color: 0x1b2130, roughness: 0.6, metalness: 0.35 });
-        const leftCol = new THREE.Mesh(new THREE.BoxGeometry(0.2, 3.2, 0.36), frameMat);
-        leftCol.position.set(-0.84, 1.6, 0.05);
-        const rightCol = new THREE.Mesh(new THREE.BoxGeometry(0.2, 3.2, 0.36), frameMat);
-        rightCol.position.set(0.84, 1.6, 0.05);
-        const lintel = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.28, 0.42), frameMat);
-        lintel.position.set(0, 3.25, 0.06);
+        const frameMat = new THREE.MeshStandardMaterial({ color: 0x1b2130, roughness: 0.58, metalness: 0.38 });
+        const leftCol = new THREE.Mesh(new THREE.BoxGeometry(0.24, 3.85, 0.42), frameMat);
+        leftCol.position.set(-1.04, 1.925, 0.06);
+        const rightCol = new THREE.Mesh(new THREE.BoxGeometry(0.24, 3.85, 0.42), frameMat);
+        rightCol.position.set(1.04, 1.925, 0.06);
+        const lintel = new THREE.Mesh(new THREE.BoxGeometry(2.34, 0.34, 0.48), frameMat);
+        lintel.position.set(0, 3.98, 0.08);
         doorPivot.add(leftCol, rightCol, lintel);
 
         const hinge = new THREE.Group();
-        hinge.position.set(-0.74, 0, 0.06);
+        hinge.position.set(-0.92, 0, 0.07);
 
-        const leafMat = new THREE.MeshStandardMaterial({ color: era.door, roughness: 0.55, metalness: 0.25 });
-        const leaf = new THREE.Mesh(new THREE.BoxGeometry(1.48, 3.02, 0.14), leafMat);
-        leaf.position.set(0.74, 1.51, 0);
+        const leafMat = new THREE.MeshStandardMaterial({ color: era.door, roughness: 0.52, metalness: 0.25 });
+        const leaf = new THREE.Mesh(new THREE.BoxGeometry(1.84, 3.68, 0.16), leafMat);
+        leaf.position.set(0.92, 1.84, 0);
         leaf.userData.doorIndex = idx;
 
-        // Clear front plaque mesh so numbers/labels are always visible
-        const plaqueTex = createPlaqueTexture(`باب ${idx + 1}`, d.label, trimHex);
-        const plaque = new THREE.Mesh(
-          new THREE.PlaneGeometry(1.18, 0.72),
-          new THREE.MeshBasicMaterial({ map: plaqueTex })
+        const trimMat = new THREE.MeshStandardMaterial({ color: era.trim, roughness: 0.3, metalness: 0.78 });
+        const outerTrim = new THREE.Mesh(new THREE.BoxGeometry(1.56, 3.36, 0.18), trimMat);
+        outerTrim.position.set(0.92, 1.84, 0.01);
+        const innerCut = new THREE.Mesh(new THREE.BoxGeometry(1.44, 3.24, 0.19), leafMat);
+        innerCut.position.set(0.92, 1.84, 0.012);
+
+        const headerTex = createHeaderBadgeTexture(`باب ${idx + 1}`, trimHex);
+        const headerBadge = new THREE.Mesh(
+          new THREE.PlaneGeometry(1.16, 0.38),
+          new THREE.MeshBasicMaterial({ map: headerTex })
         );
-        plaque.position.set(0.74, 1.85, 0.11);
-        plaque.userData.doorIndex = idx;
+        headerBadge.position.set(0.92, 3.12, 0.13);
+        headerBadge.userData.doorIndex = idx;
+
+        const pickTargets = [leaf, outerTrim, innerCut, headerBadge];
+        hinge.add(leaf, outerTrim, innerCut, headerBadge);
+
+        if (d.label) {
+          const plaqueTex = createValuePlaqueTexture(d.label, trimHex);
+          const plaque = new THREE.Mesh(
+            new THREE.PlaneGeometry(1.36, 0.64),
+            new THREE.MeshBasicMaterial({ map: plaqueTex })
+          );
+          plaque.position.set(0.92, 2.15, 0.13);
+          plaque.userData.doorIndex = idx;
+          hinge.add(plaque);
+          pickTargets.push(plaque);
+        }
 
         const mode = d.handleMode || "normal";
         const knobColor = d.dimKnob ? 0x5c574f : (mode === "fake" ? 0xff9f68 : era.trim);
         const knob = new THREE.Mesh(
-          new THREE.SphereGeometry(0.095, 16, 16),
-          new THREE.MeshStandardMaterial({ color: knobColor, metalness: d.dimKnob ? 0.1 : 0.85, roughness: 0.25, wireframe: mode === "fake" })
+          new THREE.SphereGeometry(0.13, 18, 18),
+          new THREE.MeshStandardMaterial({ color: knobColor, metalness: d.dimKnob ? 0.1 : 0.88, roughness: 0.22, wireframe: mode === "fake" })
         );
-        const knobX = mode === "reversed" ? 0.24 : 1.24;
-        knob.position.set(knobX, 0.92, 0.14);
-
-        hinge.add(leaf, plaque, knob);
+        const knobX = mode === "reversed" ? 0.32 : 1.52;
+        knob.position.set(knobX, 1.15, 0.18);
+        knob.userData.doorIndex = idx;
+        hinge.add(knob);
+        pickTargets.push(knob);
 
         if (d.leak) {
           const leak = new THREE.Mesh(
-            new THREE.BoxGeometry(1.25, 0.06, 0.18),
+            new THREE.BoxGeometry(1.55, 0.08, 0.22),
             new THREE.MeshBasicMaterial({ color: 0xffe69e })
           );
-          leak.position.set(0, 0.03, 0.09);
+          leak.position.set(0, 0.04, 0.1);
           doorPivot.add(leak);
         }
 
         doorPivot.add(hinge);
         doorsGroup.add(doorPivot);
-        doorMeshes.push({ pickTargets: [leaf, plaque], hinge, pivot: doorPivot, baseX, targetAngle: 0, shake: 0 });
+        doorMeshes.push({ pickTargets, hinge, pivot: doorPivot, baseX, targetAngle: 0, shake: 0 });
       });
 
-      fitCameraToDoors(count);
+      fitCameraToDoors(count, spacing);
     }
 
     function updateHUD() {
@@ -649,16 +662,6 @@
       }
 
       build3DDoors(s);
-
-      const bar = document.getElementById("doorButtonsBar");
-      bar.innerHTML = "";
-      s.doors.forEach((d, idx) => {
-        const b = document.createElement("button");
-        b.className = "door-pick-btn";
-        b.textContent = `باب ${idx + 1}: ${d.label}`;
-        b.addEventListener("click", () => handlePick(idx));
-        bar.appendChild(b);
-      });
     }
 
     function loadStage() {
@@ -750,7 +753,7 @@
       for (const d of doorMeshes) {
         d.hinge.rotation.y += (d.targetAngle - d.hinge.rotation.y) * 0.12;
         if (d.shake > 0.01) {
-          d.pivot.position.x = d.baseX + Math.sin(performance.now() * 0.06) * d.shake * 0.12;
+          d.pivot.position.x = d.baseX + Math.sin(performance.now() * 0.06) * d.shake * 0.14;
           d.shake *= 0.86;
         } else {
           d.pivot.position.x = d.baseX;
