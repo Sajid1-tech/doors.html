@@ -55,7 +55,6 @@
       position: relative;
     }
 
-    /* Classic Difficulty Ribbon (Top Corner / Side) */
     .difficulty-ribbon {
       position: fixed;
       top: 16px;
@@ -494,7 +493,8 @@
   </div>
 
   <script>
-    const SEEN_KEY = "doors_seen_hashes_v1";
+    const SEEN_KEY = "doors_seen_hashes_v2";
+    const MAX_SEEN_HISTORY = 600;
     const BONUS_USED_KEY = "doors_bonus20_used_v1";
 
     let stageNum = 1;
@@ -516,7 +516,62 @@
     const statusBar = document.getElementById("statusBar");
     const patternStrip = document.getElementById("patternStrip");
 
-    // Classic Web Audio Synthesizer
+    function cryptoRandInt(max) {
+      if (max <= 0) return 0;
+      if (window.crypto && window.crypto.getRandomValues) {
+        const arr = new Uint32Array(1);
+        const limit = Math.floor(0xFFFFFFFF / max) * max;
+        let val = 0;
+        do {
+          window.crypto.getRandomValues(arr);
+          val = arr[0];
+        } while (val >= limit);
+        return val % max;
+      }
+      return Math.floor(Math.random() * max);
+    }
+
+    function shuffleArray(items) {
+      const arr = items.slice();
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = cryptoRandInt(i + 1);
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function hashString(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(36);
+    }
+
+    function isSeenStage(stage) {
+      const sig = [
+        stage.type,
+        stage.title,
+        stage.riddle,
+        stage.pattern ? stage.pattern.join(",") : "",
+        stage.answer,
+        stage.doors.map(d => `${d.rivets || 0}|${d.symbol || ""}|${d.plaque || ""}|${d.leak ? 1 : 0}|${d.leftHandle ? 1 : 0}|${d.dimKnob ? 1 : 0}`).join(";")
+      ].join("##");
+      const h = hashString(sig);
+      return { h, exists: seenHashes.has(h) };
+    }
+
+    function recordSeen(hash) {
+      seenHashes.add(hash);
+      if (seenHashes.size > MAX_SEEN_HISTORY) {
+        seenHashes = new Set(Array.from(seenHashes).slice(-Math.floor(MAX_SEEN_HISTORY * 0.75)));
+      }
+      try {
+        localStorage.setItem(SEEN_KEY, JSON.stringify(Array.from(seenHashes)));
+      } catch (_) {}
+    }
+
     function playNote(freq, dur, type = "triangle", delay = 0, vol = 0.07) {
       if (muted) return;
       try {
@@ -585,12 +640,10 @@
       playNote(230, 0.07, "sine", 0, 0.045);
     }
     function sfxWinDoor() {
-      // Cheer + Applause + Classic Arena Bell Ring
       playApplause(0.05, 1.0);
       playNote(523.25, 0.18, "triangle", 0.04, 0.08);
       playNote(659.25, 0.22, "triangle", 0.14, 0.08);
       playNote(783.99, 0.34, "triangle", 0.24, 0.09);
-      // Ring bell twice
       playNote(1760, 0.45, "sine", 0.26, 0.08);
       playNote(2637, 0.38, "sine", 0.27, 0.04);
       playNote(1760, 0.55, "sine", 0.54, 0.085);
@@ -602,41 +655,37 @@
       playNote(164.81, 0.38, "sawtooth", 0.36, 0.06);
     }
 
-    function recordSeen(hash) {
-      seenHashes.add(hash);
-      if (seenHashes.size > 160) {
-        seenHashes = new Set(Array.from(seenHashes).slice(-120));
-      }
-      localStorage.setItem(SEEN_KEY, JSON.stringify(Array.from(seenHashes)));
-    }
-
-    // Endless non-repeating procedural puzzle generator (logic & observation only)
     function generateNextStage(lvlDiff, num) {
-      for (let attempt = 0; attempt < 40; attempt++) {
-        const doorCount = Math.min(6, 4 + Math.floor((lvlDiff - 1) / 3));
-        const mode = (num + attempt) % 3;
+      const symbolsPool = ["⬡", "◆", "◈", "⬢", "✧", "❖", "✦", "✵", "✪", "❂"];
+      const doorCount = Math.min(6, 4 + Math.floor((lvlDiff - 1) / 3));
+
+      for (let attempt = 0; attempt < 120; attempt++) {
+        const mode = cryptoRandInt(3);
         let stage = null;
 
         if (mode === 0) {
-          // Visual Observation: rivets, leak, handle side, or dim knob
-          const sub = (num * 3 + attempt) % 4;
-          const answer = (num * 5 + attempt * 2) % doorCount;
-          const baseRivets = 2 + (lvlDiff % 4);
-          const sym = ["⬡", "◆", "◈", "⬢", "✧"][num % 5];
+          const sub = cryptoRandInt(4);
+          const answer = cryptoRandInt(doorCount);
+          const sym = symbolsPool[cryptoRandInt(symbolsPool.length)];
+          const baseRivets = 2 + cryptoRandInt(4);
 
           if (sub === 0) {
+            const parityFlip = cryptoRandInt(2) === 0;
             const oddRivets = baseRivets % 2 === 0 ? baseRivets + 1 : baseRivets + 2;
             const evenRivets = baseRivets % 2 === 0 ? baseRivets : baseRivets + 1;
+            const targetRivets = parityFlip ? oddRivets : evenRivets;
+            const otherRivets = parityFlip ? evenRivets : oddRivets;
+
             stage = {
               type: "ملاحظة بصرية",
               title: "المسامير المتباينة",
-              riddle: `تفحّص إطارات الأبواب: باب واحد يحمل عدداً فردياً من المسامير (${oddRivets}) بينما البقية تحمل ${evenRivets}.`,
+              riddle: `تفحّص إطارات الأبواب: باب واحد يختلف في فردية/زوجية المسامير (${targetRivets}) عن البقية (${otherRivets}).`,
               doors: Array.from({ length: doorCount }, (_, i) => ({
-                rivets: i === answer ? oddRivets : evenRivets,
+                rivets: i === answer ? targetRivets : otherRivets,
                 symbol: sym
               })),
               answer,
-              hint: `قارن عدد المسامير أعلى كل باب مع الرقم ${oddRivets}.`
+              hint: `قارن عدد المسامير أعلى كل باب مع ${targetRivets}.`
             };
           } else if (sub === 1) {
             stage = {
@@ -679,74 +728,137 @@
             };
           }
         } else if (mode === 1) {
-          // Logic & Elimination
-          const sub = (num + attempt) % 2;
+          const sub = cryptoRandInt(2);
           if (sub === 0) {
-            const answer = (num + attempt) % doorCount;
-            const doors = Array.from({ length: doorCount }, (_, i) => ({
-              plaque: i === answer ? "المخرج هنا." : `المخرج ليس في الباب ${i + 1}.`
+            const answer = cryptoRandInt(doorCount);
+            const rawDoors = Array.from({ length: doorCount }, (_, i) => ({
+              plaque: i === answer ? "المخرج هنا." : `المخرج ليس في الباب ${i + 1}.`,
+              isAnswer: i === answer
             }));
-            // Make it a logic contradiction riddle: only one door states it's here, others lie except one decoy
-            const targetIdx = (answer + 1) % doorCount;
-            doors[targetIdx] = { plaque: `المخرج ليس في الباب ${answer + 1}.` };
+            const decoyIdx = (answer + 1 + cryptoRandInt(doorCount - 1)) % doorCount;
+            rawDoors[decoyIdx].plaque = `المخرج ليس في الباب ${answer + 1}.`;
+            const shuffled = shuffleArray(rawDoors);
             stage = {
               type: "منطق واستبعاد",
               title: "نقش التناقض",
-              riddle: `باب واحد يحمل عبارة «المخرج هنا.»، والباقي ينفي ذلك. إذا كانت العبارة الإيجابية صادقة فالمخرج هو صاحبها.`,
-              doors,
-              answer,
-              hint: `ابحث عن اللوحة التي تقول «المخرج هنا.».`
+              riddle: "باب واحد يحمل عبارة «المخرج هنا.»، والباقي ينفي ذلك. إذا كانت العبارة الإيجابية صادقة فالمخرج هو صاحبها.",
+              doors: shuffled.map(({ plaque }) => ({ plaque })),
+              answer: shuffled.findIndex(d => d.isAnswer),
+              hint: "ابحث عن اللوحة التي تقول «المخرج هنا.»."
             };
           } else {
-            const divisor = lvlDiff >= 3 ? 3 : 2;
-            const validIndices = [];
-            for (let i = 0; i < doorCount; i++) {
-              if ((i + 1) % divisor === 0) validIndices.push(i);
+            const pool = shuffleArray(Array.from({ length: 36 }, (_, i) => i + 4)).slice(0, doorCount);
+            const ruleType = cryptoRandInt(3);
+            let candidates = [];
+            let riddle = "";
+            let hint = "";
+
+            if (ruleType === 0) {
+              const d = [2, 3, 5, 7][cryptoRandInt(4)];
+              candidates = pool.filter(n => n % d === 0);
+              if (!candidates.length) {
+                pool[0] = d * (2 + cryptoRandInt(5));
+                candidates = [pool[0]];
+              }
+              riddle = `اختر الباب الذي يحمل رقماً يقبل القسمة على ${d} دون باقٍ.`;
+              hint = `ابحث عن مضاعف للعدد ${d}.`;
+            } else if (ruleType === 1) {
+              candidates = pool.filter(n => n % 2 === 1 && n % 3 !== 0);
+              if (!candidates.length) {
+                pool[0] = 5;
+                candidates = [5];
+              }
+              riddle = "اختر الباب الذي يحمل عدداً فردياً لا يقبل القسمة على 3.";
+              hint = "تحقق من الفردية ثم استبعد مضاعفات 3.";
+            } else {
+              candidates = pool.filter(n => n % 2 === 0 && n % 4 !== 0);
+              if (!candidates.length) {
+                pool[0] = 6;
+                candidates = [6];
+              }
+              riddle = "اختر الباب الذي يحمل عدداً زوجياً لا يقبل القسمة على 4.";
+              hint = "العدد يجب أن يكون زوجياً وليس من مضاعفات 4.";
             }
-            const answer = validIndices.length ? validIndices[num % validIndices.length] : doorCount - 1;
+
+            const chosenVal = candidates[cryptoRandInt(candidates.length)];
+            const answer = pool.indexOf(chosenVal);
             stage = {
               type: "منطق واستبعاد",
               title: "شرط الأرقام",
-              riddle: `اختر الباب الذي يحمل رقماً يقبل القسمة على ${divisor} دون باقٍ.`,
-              doors: Array.from({ length: doorCount }, (_, i) => ({ symbol: String(i + 1) })),
+              riddle,
+              doors: pool.map(n => ({ symbol: String(n) })),
               answer,
-              hint: `تحقق من قابلية القسمة على ${divisor}.`
+              hint
             };
           }
         } else {
-          // Patterns & Sequences
-          const stepBase = 2 + (lvlDiff % 4);
-          const start = 1 + ((num + attempt) % 5);
-          const seq = [
-            start,
-            start + stepBase,
-            start + stepBase * 2,
-            start + stepBase * 3,
-            "؟"
-          ];
-          const expected = start + stepBase * 4;
-          const answer = (num * 3 + attempt) % doorCount;
+          const patternKind = cryptoRandInt(3);
+          const answer = cryptoRandInt(doorCount);
+          let seq = [];
+          let expected = 0;
+          let hint = "";
+          let title = "اكتمال المتتابعة";
+
+          if (patternKind === 0) {
+            const start = 3 + cryptoRandInt(25);
+            const step = 2 + cryptoRandInt(7) + Math.floor(lvlDiff / 4);
+            seq = [start, start + step, start + step * 2, start + step * 3, "؟"];
+            expected = start + step * 4;
+            hint = `الزيادة الثابتة هي +${step}.`;
+          } else if (patternKind === 1) {
+            const start = 2 + cryptoRandInt(12);
+            const d1 = 2 + cryptoRandInt(4);
+            const d2 = d1 + 2;
+            const d3 = d2 + 2;
+            const d4 = d3 + 2;
+            const n1 = start;
+            const n2 = n1 + d1;
+            const n3 = n2 + d2;
+            const n4 = n3 + d3;
+            expected = n4 + d4;
+            seq = [n1, n2, n3, n4, "؟"];
+            title = "الفروق المتصاعدة";
+            hint = `الفروق تزداد بمقدار 2 في كل خطوة (آخر فرق +${d4}).`;
+          } else {
+            const start = 2 + cryptoRandInt(4);
+            const ratio = 2;
+            seq = [start, start * ratio, start * 4, start * 8, "؟"];
+            expected = start * 16;
+            title = "تضاعف الممر";
+            hint = "كل حد يساوي ضعف الحد السابق.";
+          }
+
+          const distractors = new Set();
+          while (distractors.size < doorCount - 1) {
+            const offset = (cryptoRandInt(9) - 4) * (1 + cryptoRandInt(3));
+            const cand = expected + offset;
+            if (cand !== expected && cand > 0) distractors.add(cand);
+          }
+          const distArr = Array.from(distractors);
           const doors = Array.from({ length: doorCount }, (_, i) => ({
-            symbol: i === answer ? String(expected) : String(expected + (i - answer) * stepBase + (i === answer ? 0 : 1))
+            symbol: i === answer ? String(expected) : String(distArr.pop())
           }));
+
           stage = {
             type: "أنماط وتسلسل",
-            title: "اكتمال المتتابعة",
-            riddle: "أكمل التسلسل الحسابي باختيار الباب المطابق للحد التالي:",
+            title,
+            riddle: "أكمل التسلسل باختيار الباب المطابق للحد التالي:",
             pattern: seq,
             doors,
             answer,
-            hint: `الزيادة الثابتة بين كل حد والذي يليه هي +${stepBase}.`
+            hint
           };
         }
 
-        const hash = `${stage.type}|${stage.riddle}|${stage.answer}|${stage.doors.map(d => d.symbol || d.plaque || d.rivets).join(",")}`;
-        if (!seenHashes.has(hash)) {
-          recordSeen(hash);
+        const check = isSeenStage(stage);
+        if (!check.exists) {
+          recordSeen(check.h);
           return stage;
         }
       }
-      return generateNextStage(lvlDiff + 1, num + 7);
+
+      seenHashes = new Set(Array.from(seenHashes).slice(-100));
+      return generateNextStage(lvlDiff, num + 1);
     }
 
     function setStatus(msg, kind = "info") {
@@ -912,7 +1024,7 @@
         }, 1050);
       } else {
         lives -= 1;
-        difficulty += 1; // Every mistake costs an increase in difficulty
+        difficulty += 1;
         score = Math.max(0, score - 25);
         sfxLoseDoor();
         frame.classList.remove("wrong");
@@ -981,7 +1093,6 @@
       });
     }
 
-    // Longer classic opening sequence
     window.addEventListener("load", () => {
       const bar = document.getElementById("introBar");
       const btn = document.getElementById("startBtn");
