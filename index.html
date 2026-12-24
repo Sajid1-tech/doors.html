@@ -130,11 +130,10 @@
     button.btn-gold { background: linear-gradient(135deg, #c99242, #e5b262); color: #141008; font-weight: 700; border: none; }
     button.btn-cyan { background: rgba(103, 208, 255, 0.15); border-color: rgba(103, 208, 255, 0.42); color: var(--cyan); }
 
-    /* 3D Stage Viewport */
     .stage-3d-wrap {
       position: relative;
       width: 100%;
-      height: 430px;
+      height: 440px;
       border-radius: 20px;
       overflow: hidden;
       border: 1px solid rgba(229, 178, 98, 0.28);
@@ -153,9 +152,9 @@
     }
     .door-pick-btn {
       font-family: var(--font-ar);
-      background: rgba(9, 13, 23, 0.88);
+      background: rgba(9, 13, 23, 0.9);
       color: var(--gold-bright);
-      border: 1px solid rgba(229, 178, 98, 0.48);
+      border: 1px solid rgba(229, 178, 98, 0.5);
       border-radius: 12px;
       padding: 8px 10px;
       font-size: 0.96rem;
@@ -284,7 +283,7 @@
       { id: 5, name: "الكوني", title: "العصر السادس: العتبة الكونية", wall: 0x1c1230, door: 0x452b73, trim: 0xeab8ff, light: 0xf3d4ff }
     ];
 
-    const SEEN_KEY = "doors_3d_seen_v1";
+    const SEEN_KEY = "doors_3d_seen_v2";
     const BONUS_USED_KEY = "doors_bonus20_used_v1";
 
     let globalIndex = 0;
@@ -302,22 +301,19 @@
     let audioCtx = null;
     let deferredPrompt = null;
 
-    // Three.js scene setup
     const canvas = document.getElementById("threeCanvas");
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x05070c, 0.055);
+    scene.fog = new THREE.FogExp2(0x05070c, 0.042);
 
     const camera = new THREE.PerspectiveCamera(48, 16 / 9, 0.1, 60);
-    camera.position.set(0, 1.85, 7.6);
-    camera.lookAt(0, 1.45, 0);
 
-    const ambient = new THREE.AmbientLight(0xffffff, 0.55);
-    const pointGold = new THREE.PointLight(0xffd28a, 18, 22);
-    pointGold.position.set(0, 4.2, 3.2);
-    const rimLight = new THREE.DirectionalLight(0x88b4ff, 0.9);
+    const ambient = new THREE.AmbientLight(0xffffff, 0.62);
+    const pointGold = new THREE.PointLight(0xffd28a, 20, 26);
+    pointGold.position.set(0, 4.4, 3.6);
+    const rimLight = new THREE.DirectionalLight(0x88b4ff, 0.95);
     rimLight.position.set(-4, 5, 4);
     scene.add(ambient, pointGold, rimLight);
 
@@ -325,16 +321,15 @@
     scene.add(doorsGroup);
     let doorMeshes = [];
 
-    // Floor & back wall
     const floor = new THREE.Mesh(
-      new THREE.PlaneGeometry(24, 16),
+      new THREE.PlaneGeometry(30, 18),
       new THREE.MeshStandardMaterial({ color: 0x0d1018, roughness: 0.75, metalness: 0.2 })
     );
     floor.rotation.x = -Math.PI / 2;
     scene.add(floor);
 
     const backWall = new THREE.Mesh(
-      new THREE.BoxGeometry(24, 8, 0.5),
+      new THREE.BoxGeometry(30, 8, 0.5),
       new THREE.MeshStandardMaterial({ color: 0x1b1510, roughness: 0.9 })
     );
     backWall.position.set(0, 4, -0.65);
@@ -343,29 +338,55 @@
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
 
-    function resize3D() {
+    function fitCameraToDoors(count = 4) {
       const wrap = canvas.parentElement;
-      const w = wrap.clientWidth;
-      const h = wrap.clientHeight;
+      const w = wrap.clientWidth || 800;
+      const h = wrap.clientHeight || 440;
       renderer.setSize(w, h, false);
       camera.aspect = w / Math.max(1, h);
+
+      const totalWidth = Math.max(4, count) * 2.15;
+      const vFov = THREE.MathUtils.degToRad(camera.fov);
+      const hFov = 2 * Math.atan(Math.tan(vFov / 2) * camera.aspect);
+      const distByWidth = (totalWidth * 0.56) / Math.max(0.35, Math.tan(hFov / 2));
+      const dist = THREE.MathUtils.clamp(distByWidth, 7.6, 15.5);
+
+      camera.position.set(0, 1.85, dist);
+      camera.lookAt(0, 1.48, 0);
       camera.updateProjectionMatrix();
     }
-    window.addEventListener("resize", resize3D);
-    resize3D();
 
-    // Curated 72 non-repeating puzzles
+    window.addEventListener("resize", () => fitCameraToDoors(currentStage ? currentStage.doors.length : 4));
+    fitCameraToDoors(4);
+
+    function makeUniqueParitySet(wantEven, seedIdx) {
+      const evenPool = [14, 18, 22, 26, 34, 38, 42, 46, 54, 58, 62, 66, 74, 78, 82, 86, 94, 98, 102, 106, 114, 118, 122, 126];
+      const oddPool  = [11, 13, 15, 17, 19, 21, 23, 25, 27, 29, 31, 33, 35, 37, 39, 41, 43, 45, 47, 49, 51, 53, 55, 57, 59, 61, 63, 65, 67, 69, 71, 73, 75, 77, 79, 81, 83, 85, 87, 89, 91, 93, 95, 97, 99];
+
+      const pickFrom = (pool, count, offset) => {
+        const res = [];
+        for (let i = 0; i < count; i++) {
+          res.push(pool[(offset + i * 5) % pool.length]);
+        }
+        return res;
+      };
+
+      const targetNum = wantEven
+        ? evenPool[(seedIdx * 3) % evenPool.length]
+        : oddPool[(seedIdx * 3) % oddPool.length];
+      const distractors = wantEven
+        ? pickFrom(oddPool, 3, seedIdx * 7)
+        : pickFrom(evenPool, 3, seedIdx * 7);
+
+      const ansIdx = seedIdx % 4;
+      const items = distractors.slice();
+      items.splice(ansIdx, 0, targetNum);
+      return { items, ansIdx };
+    }
+
     const CURATED_72 = buildCurated72();
     function buildCurated72() {
       const list = [];
-      const sets = [
-        [13, 29, 41, 57], [18, 24, 35, 49], [11, 22, 33, 44], [19, 37, 53, 61],
-        [14, 27, 42, 63], [17, 28, 39, 56], [12, 25, 38, 51], [16, 31, 46, 64],
-        [21, 34, 47, 59], [15, 26, 45, 62], [23, 36, 48, 65], [10, 20, 30, 43],
-        [71, 83, 94, 105], [73, 88, 96, 108], [75, 84, 99, 112], [77, 86, 102, 115],
-        [79, 91, 104, 118], [81, 93, 106, 120], [82, 95, 109, 121], [85, 97, 111, 124],
-        [87, 98, 113, 126], [89, 101, 114, 128], [90, 103, 116, 130], [92, 107, 119, 132]
-      ];
       const seqs = [
         { p: [3, 6, 12, 24, "؟"], ans: "48", hint: "الضرب في 2." },
         { p: [5, 9, 17, 33, "؟"], ans: "65", hint: "الفرق يتضاعف." },
@@ -410,17 +431,16 @@
               hint: leak ? "انظر للعتبة السفلية." : "قارن بريق المقابض."
             });
           } else if (k === 2) {
-            const set = sets[(era * 4 + lvl) % sets.length].slice();
-            const odd = (era + lvl) % 2 === 0;
-            const ans = odd ? set.findIndex(n => n % 2 !== 0) : set.findIndex(n => n % 2 === 0);
+            const wantEven = (era + lvl) % 2 === 0;
+            const { items, ansIdx } = makeUniqueParitySet(wantEven, idx);
             list.push({
               era,
               type: `${ERAS[era].name} • منطق الأرقام`,
               title: `الليفل ${lvl + 1}`,
-              riddle: odd ? "اختر الباب الذي يحمل العدد الفردي الوحيد." : "اختر الباب الذي يحمل العدد الزوجي الوحيد.",
-              doors: set.map(n => ({ label: String(n) })),
-              answer: ans >= 0 ? ans : 0,
-              hint: "افحص فردية وزوجية الأرقام."
+              riddle: wantEven ? "اختر الباب الذي يحمل العدد الزوجي الوحيد." : "اختر الباب الذي يحمل العدد الفردي الوحيد.",
+              doors: items.map(n => ({ label: String(n) })),
+              answer: ansIdx,
+              hint: wantEven ? "ثلاثة أرقام فردية ورقم واحد فقط زوجي." : "ثلاثة أرقام زوجية ورقم واحد فقط فردي."
             });
           } else if (k === 3) {
             const ans = (lvl + era) % 4;
@@ -483,7 +503,41 @@
       return st;
     }
 
-    // Audio
+    function createDoorTexture(era, doorData, idx) {
+      const c = document.createElement("canvas");
+      c.width = 256;
+      c.height = 512;
+      const ctx = c.getContext("2d");
+
+      const trimHex = "#" + era.trim.toString(16).padStart(6, "0");
+      const doorHex = "#" + era.door.toString(16).padStart(6, "0");
+
+      ctx.fillStyle = doorHex;
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      ctx.strokeStyle = trimHex;
+      ctx.lineWidth = 8;
+      ctx.strokeRect(18, 18, c.width - 36, c.height - 36);
+
+      ctx.fillStyle = "rgba(0,0,0,0.35)";
+      ctx.fillRect(36, 155, c.width - 72, 130);
+      ctx.strokeStyle = "rgba(255,227,166,0.55)";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(36, 155, c.width - 72, 130);
+
+      ctx.fillStyle = "#ffe3a6";
+      ctx.textAlign = "center";
+      ctx.font = "bold 30px Amiri, serif";
+      ctx.fillText(`باب ${idx + 1}`, c.width / 2, 92);
+
+      ctx.font = "bold 56px Amiri, serif";
+      ctx.fillText(doorData.label, c.width / 2, 238);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
     function playNote(freq, dur, type = "triangle", delay = 0, vol = 0.07) {
       if (muted) return;
       try {
@@ -544,9 +598,9 @@
 
       stage.doors.forEach((d, idx) => {
         const doorPivot = new THREE.Group();
-        doorPivot.position.set(startX + idx * spacing, 0, 0);
+        const baseX = startX + idx * spacing;
+        doorPivot.position.set(baseX, 0, 0);
 
-        // Stone arch frame
         const frameMat = new THREE.MeshStandardMaterial({ color: 0x1b2130, roughness: 0.6, metalness: 0.35 });
         const leftCol = new THREE.Mesh(new THREE.BoxGeometry(0.18, 3.1, 0.35), frameMat);
         leftCol.position.set(-0.78, 1.55, 0.05);
@@ -556,23 +610,15 @@
         lintel.position.set(0, 3.15, 0.06);
         doorPivot.add(leftCol, rightCol, lintel);
 
-        // Hinged door leaf
         const hinge = new THREE.Group();
         hinge.position.set(-0.68, 0, 0.06);
 
-        const leafMat = new THREE.MeshStandardMaterial({ color: era.door, roughness: 0.55, metalness: 0.25 });
+        const tex = createDoorTexture(era, d, idx);
+        const leafMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55, metalness: 0.22 });
         const leaf = new THREE.Mesh(new THREE.BoxGeometry(1.36, 2.95, 0.14), leafMat);
         leaf.position.set(0.68, 1.48, 0);
         leaf.userData.doorIndex = idx;
 
-        // Trim inlay
-        const trimMat = new THREE.MeshStandardMaterial({ color: era.trim, metalness: 0.75, roughness: 0.25 });
-        const trim = new THREE.Mesh(new THREE.BoxGeometry(1.12, 2.55, 0.16), trimMat);
-        trim.position.set(0.68, 1.48, 0.01);
-        const innerCut = new THREE.Mesh(new THREE.BoxGeometry(1.02, 2.45, 0.17), leafMat);
-        innerCut.position.set(0.68, 1.48, 0.012);
-
-        // Handle (normal / reversed / fake / dim)
         const mode = d.handleMode || "normal";
         const knobColor = d.dimKnob ? 0x5c574f : (mode === "fake" ? 0xff9f68 : era.trim);
         const knob = new THREE.Mesh(
@@ -582,9 +628,8 @@
         const knobX = mode === "reversed" ? 0.22 : 1.14;
         knob.position.set(knobX, 1.25, 0.12);
 
-        hinge.add(leaf, trim, innerCut, knob);
+        hinge.add(leaf, knob);
 
-        // Bottom light leak
         if (d.leak) {
           const leak = new THREE.Mesh(
             new THREE.BoxGeometry(1.15, 0.05, 0.18),
@@ -596,8 +641,10 @@
 
         doorPivot.add(hinge);
         doorsGroup.add(doorPivot);
-        doorMeshes.push({ mesh: leaf, hinge, pivot: doorPivot, targetAngle: 0, shake: 0 });
+        doorMeshes.push({ mesh: leaf, hinge, pivot: doorPivot, baseX, targetAngle: 0, shake: 0 });
       });
+
+      fitCameraToDoors(count);
     }
 
     function updateHUD() {
@@ -733,21 +780,21 @@
       if (hits.length) handlePick(hits[0].object.userData.doorIndex);
     });
 
-    // Animation loop
     function animate() {
       requestAnimationFrame(animate);
       for (const d of doorMeshes) {
         d.hinge.rotation.y += (d.targetAngle - d.hinge.rotation.y) * 0.12;
         if (d.shake > 0.01) {
-          d.pivot.position.x += Math.sin(performance.now() * 0.06) * d.shake * 0.06;
+          d.pivot.position.x = d.baseX + Math.sin(performance.now() * 0.06) * d.shake * 0.12;
           d.shake *= 0.86;
+        } else {
+          d.pivot.position.x = d.baseX;
         }
       }
       renderer.render(scene, camera);
     }
     animate();
 
-    // PWA Install
     async function installApp() {
       if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; return; }
       const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
